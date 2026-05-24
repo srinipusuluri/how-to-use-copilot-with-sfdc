@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salesforce Copilot AI Agents — Developer Guide</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0e1a'/><text y='72' x='50' text-anchor='middle' font-size='62' font-family='system-ui'>⚡</text></svg>">
+<style>
+  :root {
+    --sf-blue: #0176d3;
+    --sf-blue-dark: #014486;
+    --sf-teal: #06a59a;
+    --sf-green: #2e844a;
+    --sf-orange: #dd7a01;
+    --sf-red: #ba0517;
+    --sf-purple: #7526e3;
+    --sf-pink: #e3abff;
+    --sf-sky: #b0d9ff;
+    --sf-cloud: #f3f3f3;
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1e2a3a;
+    --card: #1a2332;
+    --card2: #243040;
+    --border: #2a3f55;
+    --text: #e8eef5;
+    --muted: #8ba3bc;
+    --accent1: #00c4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --accent6: #ec4899;
+    --glow1: rgba(0, 196, 255, 0.15);
+    --glow2: rgba(124, 58, 237, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ─────────────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, #0a0e1a 0%, #0d1b2e 40%, #1a0a2e 70%, #0a1a2e 100%);
+    padding: 80px 40px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, var(--glow1) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, var(--glow2) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 196, 255, 0.1);
+    border: 1px solid rgba(0, 196, 255, 0.3);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: var(--accent1);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 0%, var(--accent1) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .hero p {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 auto 36px;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-stat {
+    text-align: center;
+  }
+  .hero-stat .num {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent1), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+  }
+  .hero-stat .lbl {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ── NAV ─────────────────────────────────────────────── */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10, 14, 26, 0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .nav a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 14px 16px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .nav a:hover {
+    color: var(--accent1);
+    border-bottom-color: var(--accent1);
+  }
+
+  /* ── LAYOUT ──────────────────────────────────────────── */
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  section {
+    padding: 60px 0;
+  }
+  .section-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-subtitle {
+    color: var(--muted);
+    margin-bottom: 36px;
+    font-size: 0.95rem;
+  }
+
+  /* ── AGENT GRID ──────────────────────────────────────── */
+  .agent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .agent-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .agent-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--card-accent, var(--accent1));
+    border-radius: 16px 16px 0 0;
+  }
+  .agent-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--card-accent, var(--accent1));
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--card-accent, var(--accent1));
+  }
+  .agent-num {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--card-accent, var(--accent1));
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .agent-icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .agent-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .agent-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .agent-triggers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .trigger-tag {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+  }
+  .agent-file {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+  }
+
+  /* Agent category colors */
+  .cat-core    { --card-accent: #00c4ff; }
+  .cat-quality { --card-accent: #10b981; }
+  .cat-ops     { --card-accent: #f59e0b; }
+  .cat-workflow{ --card-accent: #a78bfa; }
+  .cat-strategic{--card-accent: #ec4899; }
+  .cat-coord   { --card-accent: #fb923c; }
+
+  /* ── WORKFLOW SECTION ────────────────────────────────── */
+  .workflow-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 24px;
+  }
+  .workflow-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+  }
+  .workflow-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .workflow-card p {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .flow-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.82rem;
+  }
+  .flow-step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--step-color, var(--accent1));
+    color: #000;
+    font-weight: 700;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .flow-step-text { color: var(--text); }
+  .flow-step-agent { color: var(--muted); font-size: 0.75rem; }
+
+  /* ── STANDARDS ───────────────────────────────────────── */
+  .standards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .standard-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .standard-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--std-bg, rgba(0,196,255,0.1));
+    border: 1px solid var(--std-border, rgba(0,196,255,0.2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .standard-card h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .standard-card p {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* ── CODE BLOCKS ─────────────────────────────────────── */
+  pre {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'Cascadia Code', 'Fira Code', 'Courier New', monospace;
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+  code {
+    font-family: 'Cascadia Code', 'Fira Code', 'Courier New', monospace;
+  }
+  .code-header {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .code-header .dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+  .code-block pre {
+    border-radius: 0 0 12px 12px;
+    margin: 0;
+  }
+  .kw { color: #c792ea; }
+  .str { color: #c3e88d; }
+  .cm { color: #546e7a; font-style: italic; }
+  .cls { color: #82aaff; }
+  .fn { color: #82aaff; }
+  .num { color: #f78c6c; }
+  .ann { color: #ffcb6b; }
+  .op { color: #89ddff; }
+
+  /* ── EXAMPLE PROMPTS ─────────────────────────────────── */
+  .prompt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 20px;
+  }
+  .prompt-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .prompt-header {
+    padding: 16px 20px;
+    background: var(--card2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .prompt-header h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .prompt-badge {
+    font-size: 0.7rem;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-apex  { background: rgba(0,196,255,0.15);   color: var(--accent1); }
+  .badge-lwc   { background: rgba(124,58,237,0.15);  color: #a78bfa; }
+  .badge-flow  { background: rgba(245,158,11,0.15);  color: var(--accent4); }
+  .badge-full  { background: rgba(16,185,129,0.15);  color: var(--accent3); }
+  .badge-debug { background: rgba(239,68,68,0.15);   color: #f87171; }
+  .badge-doc   { background: rgba(236,72,153,0.15);  color: #f472b6; }
+  .badge-rev   { background: rgba(251,146,60,0.15);  color: #fb923c; }
+  .badge-obs   { background: rgba(245,158,11,0.15);  color: var(--accent4); }
+  .badge-sec   { background: rgba(236,72,153,0.15);  color: #f472b6; }
+  .badge-perf  { background: rgba(16,185,129,0.15);  color: var(--accent3); }
+  .badge-jira  { background: rgba(167,139,250,0.15); color: #a78bfa; }
+  .badge-cicd  { background: rgba(251,146,60,0.15);  color: #fb923c; }
+  .badge-data  { background: rgba(245,158,11,0.15);  color: var(--accent4); }
+  .badge-ai    { background: rgba(236,72,153,0.15);  color: #f472b6; }
+  .badge-refac { background: rgba(239,68,68,0.15);   color: #f87171; }
+  .badge-adopt { background: rgba(16,185,129,0.15);  color: var(--accent3); }
+
+  /* ── PROMPT BROWSER ────────────────────────────────── */
+  .prompt-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .ptab {
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .ptab:hover { border-color: var(--accent1); color: var(--accent1); }
+  .ptab.active { background: var(--accent1); border-color: var(--accent1); color: #000; }
+  .ptab[data-cat="lwc"].active   { background: #a78bfa; border-color: #a78bfa; color: #000; }
+  .ptab[data-cat="flow"].active  { background: var(--accent4); border-color: var(--accent4); color: #000; }
+  .ptab[data-cat="debug"].active { background: #f87171; border-color: #f87171; color: #000; }
+  .ptab[data-cat="sec"].active   { background: #f472b6; border-color: #f472b6; color: #000; }
+  .ptab[data-cat="obs"].active   { background: var(--accent4); border-color: var(--accent4); color: #000; }
+  .ptab[data-cat="jira"].active  { background: #a78bfa; border-color: #a78bfa; color: #000; }
+  .ptab[data-cat="docs"].active  { background: #f472b6; border-color: #f472b6; color: #000; }
+  .ptab[data-cat="cicd"].active  { background: #fb923c; border-color: #fb923c; color: #000; }
+  .ptab[data-cat="data"].active  { background: var(--accent4); border-color: var(--accent4); color: #000; }
+  .ptab[data-cat="ai"].active    { background: #ec4899; border-color: #ec4899; color: #fff; }
+  .ptab[data-cat="refac"].active { background: #f87171; border-color: #f87171; color: #000; }
+  .ptab[data-cat="adopt"].active { background: var(--accent3); border-color: var(--accent3); color: #000; }
+  .ptab[data-cat="rev"].active   { background: #fb923c; border-color: #fb923c; color: #000; }
+  .ptab[data-cat="full"].active  { background: var(--accent3); border-color: var(--accent3); color: #000; }
+
+  .prompt-panel { display: none; }
+  .prompt-panel.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 20px; }
+
+  /* ── PROMPT CARD (rich) ───────────────────────────── */
+  .pcard {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pcard:hover { border-color: var(--pc-color, var(--accent1)); box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+  .pcard-head {
+    padding: 14px 18px;
+    background: var(--card2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pcard-head h4 { font-size: 0.88rem; font-weight: 700; color: #fff; flex: 1; }
+  .pcard-agents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .agent-chip {
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .agent-chip.primary { background: rgba(0,196,255,0.12); border-color: rgba(0,196,255,0.3); color: var(--accent1); }
+
+  .pcard-scenario {
+    padding: 12px 18px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    font-style: italic;
+    line-height: 1.5;
+  }
+  .pcard-scenario strong { color: var(--text); font-style: normal; }
+
+  .pcard-prompt {
+    position: relative;
+    flex: 1;
+  }
+  .pcard-prompt textarea {
+    width: 100%;
+    min-height: 160px;
+    background: rgba(0,0,0,0.35);
+    border: none;
+    color: var(--text);
+    font-family: 'Cascadia Code', 'Fira Code', 'Courier New', monospace;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    padding: 14px 18px;
+    resize: vertical;
+    outline: none;
+    cursor: text;
+  }
+  .pcard-prompt textarea:focus { background: rgba(0,0,0,0.5); }
+
+  .pcard-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-top: 1px solid var(--border);
+    gap: 10px;
+  }
+  .pcard-output {
+    font-size: 0.72rem;
+    color: var(--muted);
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { border-color: var(--accent1); color: var(--accent1); background: rgba(0,196,255,0.08); }
+  .copy-btn.copied { border-color: var(--accent3); color: var(--accent3); background: rgba(16,185,129,0.1); }
+
+  .prompt-body {
+    padding: 16px 20px;
+    font-size: 0.83rem;
+    color: var(--muted);
+    font-style: italic;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.6;
+  }
+  .prompt-body strong { color: var(--text); font-style: normal; }
+  .prompt-result {
+    padding: 12px 20px;
+    font-size: 0.78rem;
+    color: var(--accent3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── FILE TREE ───────────────────────────────────────── */
+  .file-tree {
+    background: rgba(0,0,0,0.35);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.82rem;
+    line-height: 1.8;
+  }
+  .file-tree .dir { color: var(--accent4); font-weight: 600; }
+  .file-tree .file { color: var(--text); }
+  .file-tree .comment { color: var(--muted); font-style: italic; }
+  .file-tree .new-badge {
+    background: rgba(16,185,129,0.15);
+    color: var(--accent3);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 0.65rem;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+
+  /* ── ARCHITECTURE DIAGRAM ────────────────────────────── */
+  .arch-diagram {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    overflow-x: auto;
+  }
+  .arch-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 0;
+    flex-wrap: wrap;
+  }
+  .arch-box {
+    background: var(--card2);
+    border: 1px solid var(--box-color, var(--border));
+    border-radius: 12px;
+    padding: 14px 20px;
+    text-align: center;
+    min-width: 130px;
+    position: relative;
+    box-shadow: 0 0 20px var(--box-glow, transparent);
+  }
+  .arch-box .box-icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+  .arch-box .box-name { font-size: 0.8rem; font-weight: 600; color: var(--box-color, var(--text)); }
+  .arch-box .box-num { font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
+  .arch-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 1.5rem;
+    padding: 8px 0;
+  }
+  .arch-group {
+    background: rgba(255,255,255,0.02);
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+  .arch-group-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  /* ── TABLE ───────────────────────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th {
+    background: var(--card2);
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  /* ── CALLOUT ─────────────────────────────────────────── */
+  .callout {
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+    font-size: 0.875rem;
+  }
+  .callout-info { background: rgba(0,196,255,0.08); border: 1px solid rgba(0,196,255,0.2); }
+  .callout-warn { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
+  .callout-tip  { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2); }
+  .callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── FOOTER ──────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  footer a { color: var(--accent1); text-decoration: none; }
+  .footer-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 28px;
+    padding: 14px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    text-decoration: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .footer-author:hover {
+    border-color: var(--accent1);
+    box-shadow: 0 0 20px rgba(0,196,255,0.15);
+  }
+  .footer-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--accent1);
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .footer-author-info { text-align: left; }
+  .footer-author-name { font-size: 0.88rem; font-weight: 700; color: #fff; display: block; }
+  .footer-author-title { font-size: 0.72rem; color: var(--muted); display: block; margin-top: 1px; }
+  .footer-li-badge {
+    background: #0a66c2;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.3px;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .hero { padding: 60px 20px 40px; }
+    .container { padding: 0 20px; }
+    .nav { padding: 0 20px; }
+    .hero-stats { gap: 24px; }
+    .agent-grid { grid-template-columns: 1fr; }
+    .workflow-grid { grid-template-columns: 1fr; }
+    .prompt-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<div class="hero">
+  <div class="hero-badge">⚡ .github/agents/ &nbsp;·&nbsp; Salesforce DX</div>
+  <h1>Salesforce Copilot<br>AI Agent System</h1>
+  <p>18 specialized agents covering every phase of Salesforce development — from Jira ticket to production deployment, with built-in observability, security, and documentation.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="num">18</span>
+      <span class="lbl">Agents</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num">4</span>
+      <span class="lbl">Workflows</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num">90%</span>
+      <span class="lbl">Coverage Target</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num">0</span>
+      <span class="lbl">PMD Violations</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ NAV ═══════════════════ -->
+<nav class="nav">
+  <a href="#agents">Agents</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#workflows">Workflows</a>
+  <a href="#standards">Standards</a>
+  <a href="#examples">Examples</a>
+  <a href="#files">File Structure</a>
+  <a href="#quickstart">Quick Start</a>
+</nav>
+
+<!-- ═══════════════════ AGENTS ═══════════════════ -->
+<section id="agents">
+  <div class="container">
+    <div class="section-title">⚙️ Agent Roster</div>
+    <div class="section-subtitle">Each agent is a specialized expert with focused instructions, mandatory rules, and structured output formats.</div>
+
+    <!-- Category: Core Builders -->
+    <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--accent1); margin-bottom:14px;">Core Builders</div>
+    <div class="agent-grid" style="margin-bottom:32px;">
+
+      <div class="agent-card cat-core">
+        <div class="agent-num">Agent 02</div>
+        <span class="agent-icon">🔷</span>
+        <div class="agent-name">Apex Development Agent</div>
+        <div class="agent-desc">Generates scalable, bulkified, secure Apex — classes, triggers, batch jobs, queueables, schedulables, and invocable methods. Enforces governor limits and enterprise patterns.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">apex</span>
+          <span class="trigger-tag">trigger</span>
+          <span class="trigger-tag">batch</span>
+          <span class="trigger-tag">queueable</span>
+          <span class="trigger-tag">service layer</span>
+        </div>
+        <div class="agent-file">📄 agents/02-apex-development.md</div>
+      </div>
+
+      <div class="agent-card cat-core">
+        <div class="agent-num">Agent 03</div>
+        <span class="agent-icon">⚡</span>
+        <div class="agent-name">LWC Development Agent</div>
+        <div class="agent-desc">Builds performant, accessible, SLDS-compliant Lightning Web Components. Handles @wire vs imperative decisions, Jest tests, and WCAG 2.1 AA compliance.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">lwc</span>
+          <span class="trigger-tag">lightning</span>
+          <span class="trigger-tag">component</span>
+          <span class="trigger-tag">wire</span>
+          <span class="trigger-tag">jest</span>
+        </div>
+        <div class="agent-file">📄 agents/03-lwc-development.md</div>
+      </div>
+
+      <div class="agent-card cat-core">
+        <div class="agent-num">Agent 04</div>
+        <span class="agent-icon">🌊</span>
+        <div class="agent-name">Flow Builder Agent</div>
+        <div class="agent-desc">Designs Record-Triggered, Screen, Scheduled, and Autolaunched Flows. Decides Flow vs Apex vs Hybrid. Converts Process Builder and Workflow Rules.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">flow</span>
+          <span class="trigger-tag">automation</span>
+          <span class="trigger-tag">process builder</span>
+          <span class="trigger-tag">screen flow</span>
+        </div>
+        <div class="agent-file">📄 agents/04-flow-builder.md</div>
+      </div>
+    </div>
+
+    <!-- Category: Quality -->
+    <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--accent3); margin-bottom:14px;">Quality & Security</div>
+    <div class="agent-grid" style="margin-bottom:32px;">
+
+      <div class="agent-card cat-quality">
+        <div class="agent-num">Agent 05</div>
+        <span class="agent-icon">🔍</span>
+        <div class="agent-name">PMD & Code Quality Agent</div>
+        <div class="agent-desc">Scans Apex, LWC, and Visualforce for PMD violations. Fixes SOQL injection, CRUD violations, complexity issues, and naming violations while preserving behavior.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">pmd</span>
+          <span class="trigger-tag">lint</span>
+          <span class="trigger-tag">violations</span>
+          <span class="trigger-tag">scan</span>
+        </div>
+        <div class="agent-file">📄 agents/05-pmd-code-quality.md</div>
+      </div>
+
+      <div class="agent-card cat-quality">
+        <div class="agent-num">Agent 06</div>
+        <span class="agent-icon">🐛</span>
+        <div class="agent-name">Debug / Code Fix Agent</div>
+        <div class="agent-desc">Diagnoses errors from logs and stack traces using 5-Whys root cause analysis. Proposes minimal safe fixes with regression prevention and error pattern library.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">bug</span>
+          <span class="trigger-tag">error</span>
+          <span class="trigger-tag">exception</span>
+          <span class="trigger-tag">stack trace</span>
+        </div>
+        <div class="agent-file">📄 agents/06-debug.md</div>
+      </div>
+
+      <div class="agent-card cat-quality">
+        <div class="agent-num">Agent 07</div>
+        <span class="agent-icon">✅</span>
+        <div class="agent-name">Test Generation Agent</div>
+        <div class="agent-desc">Generates Apex tests (90%+ coverage), LWC Jest specs, E2E Playwright scripts, and UAT checklists from Jira AC. Converts Given/When/Then to executable tests.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">test</span>
+          <span class="trigger-tag">coverage</span>
+          <span class="trigger-tag">jest</span>
+          <span class="trigger-tag">E2E</span>
+          <span class="trigger-tag">UAT</span>
+        </div>
+        <div class="agent-file">📄 agents/07-test-generation.md</div>
+      </div>
+
+      <div class="agent-card cat-quality">
+        <div class="agent-num">Agent 11</div>
+        <span class="agent-icon">🛡️</span>
+        <div class="agent-name">Security & Compliance Agent</div>
+        <div class="agent-desc">OWASP Top 10 scanning for Apex/LWC, CRUD/FLS/Sharing enforcement, PII/PHI handling, GDPR/HIPAA/PCI-DSS compliance. Participates BEFORE code generation as a constraint provider.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">security</span>
+          <span class="trigger-tag">CRUD</span>
+          <span class="trigger-tag">FLS</span>
+          <span class="trigger-tag">GDPR</span>
+          <span class="trigger-tag">HIPAA</span>
+        </div>
+        <div class="agent-file">📄 agents/11-security-compliance.md</div>
+      </div>
+
+      <div class="agent-card cat-quality">
+        <div class="agent-num">Agent 12</div>
+        <span class="agent-icon">⚡</span>
+        <div class="agent-name">Performance Optimization Agent</div>
+        <div class="agent-desc">SOQL selectivity analysis, N+1 query elimination, Platform Cache strategy, LWC bundle optimization, Flow CPU tuning, and governor limit capacity planning.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">performance</span>
+          <span class="trigger-tag">slow</span>
+          <span class="trigger-tag">CPU limit</span>
+          <span class="trigger-tag">SOQL</span>
+          <span class="trigger-tag">optimize</span>
+        </div>
+        <div class="agent-file">📄 agents/12-performance-optimization.md</div>
+      </div>
+    </div>
+
+    <!-- Category: Operations -->
+    <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--accent4); margin-bottom:14px;">Operations</div>
+    <div class="agent-grid" style="margin-bottom:32px;">
+
+      <div class="agent-card cat-ops">
+        <div class="agent-num">Agent 08</div>
+        <span class="agent-icon">📡</span>
+        <div class="agent-name">Observability Agent</div>
+        <div class="agent-desc">Injects structured logging, correlation IDs, and metrics into Apex/LWC/Flows. Configures Datadog/Splunk/New Relic sinks, dashboard specs, SLO metrics, alerts, and runbooks. Auto-creates Jira tickets from production errors.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">logging</span>
+          <span class="trigger-tag">monitoring</span>
+          <span class="trigger-tag">metrics</span>
+          <span class="trigger-tag">alerts</span>
+          <span class="trigger-tag">Datadog</span>
+        </div>
+        <div class="agent-file">📄 agents/08-observability.md</div>
+      </div>
+
+      <div class="agent-card cat-ops">
+        <div class="agent-num">Agent 13</div>
+        <span class="agent-icon">🚀</span>
+        <div class="agent-name">DevOps & CI/CD Agent</div>
+        <div class="agent-desc">GitHub Actions pipelines — PMD scan, Jest, Apex tests, scratch org validation, environment promotion, post-deploy smoke tests, auto-rollback triggers. Jira integration on every pipeline run.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">CI/CD</span>
+          <span class="trigger-tag">pipeline</span>
+          <span class="trigger-tag">deploy</span>
+          <span class="trigger-tag">GitHub Actions</span>
+        </div>
+        <div class="agent-file">📄 agents/13-devops-cicd.md</div>
+      </div>
+
+      <div class="agent-card cat-ops">
+        <div class="agent-num">Agent 14</div>
+        <span class="agent-icon">🗂️</span>
+        <div class="agent-name">Data Migration Agent</div>
+        <div class="agent-desc">ETL migration plans — field mapping, load order respecting FK dependencies, data quality validation, cutover strategy (big bang vs phased vs dual-write), reconciliation, and rollback procedures.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">migration</span>
+          <span class="trigger-tag">ETL</span>
+          <span class="trigger-tag">data loader</span>
+          <span class="trigger-tag">cutover</span>
+        </div>
+        <div class="agent-file">📄 agents/14-data-migration.md</div>
+      </div>
+    </div>
+
+    <!-- Category: Workflow Integration -->
+    <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#a78bfa; margin-bottom:14px;">Workflow Integration</div>
+    <div class="agent-grid" style="margin-bottom:32px;">
+
+      <div class="agent-card cat-workflow">
+        <div class="agent-num">Agent 09</div>
+        <span class="agent-icon">🎫</span>
+        <div class="agent-name">Jira Integration Agent</div>
+        <div class="agent-desc">Parses Jira tickets into tasks, identifies AC gaps, estimates story points, updates tickets with code artifacts and PRs, auto-creates bug tickets from production errors, and maintains traceability.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">jira</span>
+          <span class="trigger-tag">ticket</span>
+          <span class="trigger-tag">story</span>
+          <span class="trigger-tag">AC</span>
+          <span class="trigger-tag">sprint</span>
+        </div>
+        <div class="agent-file">📄 agents/09-jira-integration.md</div>
+      </div>
+
+      <div class="agent-card cat-workflow">
+        <div class="agent-num">Agent 10</div>
+        <span class="agent-icon">📚</span>
+        <div class="agent-name">Documentation Agent</div>
+        <div class="agent-desc">ApexDoc, JSDoc, feature READMEs with Mermaid diagrams, ADRs, admin runbooks, API docs, and release notes. Documentation is generated alongside code — never after as an afterthought.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">docs</span>
+          <span class="trigger-tag">README</span>
+          <span class="trigger-tag">ADR</span>
+          <span class="trigger-tag">runbook</span>
+          <span class="trigger-tag">ApexDoc</span>
+        </div>
+        <div class="agent-file">📄 agents/10-documentation.md</div>
+      </div>
+    </div>
+
+    <!-- Category: Strategic -->
+    <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#ec4899; margin-bottom:14px;">Strategic & Innovative</div>
+    <div class="agent-grid" style="margin-bottom:32px;">
+
+      <div class="agent-card cat-strategic">
+        <div class="agent-num">Agent 15</div>
+        <span class="agent-icon">🤖</span>
+        <div class="agent-name">Einstein / Agentforce AI Agent</div>
+        <div class="agent-desc">Prompt Builder templates with RAG grounding, Agentforce agent design (Topics/Actions/Instructions), Trust Layer configuration, Data Cloud vector search pipelines, and AI evaluation frameworks.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">Einstein</span>
+          <span class="trigger-tag">Agentforce</span>
+          <span class="trigger-tag">prompt builder</span>
+          <span class="trigger-tag">AI</span>
+        </div>
+        <div class="agent-file">📄 agents/15-einstein-ai.md</div>
+      </div>
+
+      <div class="agent-card cat-strategic">
+        <div class="agent-num">Agent 16</div>
+        <span class="agent-icon">🔨</span>
+        <div class="agent-name">Refactoring & Tech Debt Agent</div>
+        <div class="agent-desc">Pays down tech debt systematically — identifies anti-patterns, applies Selector/Service/Domain/UoW patterns, migrates Workflow Rules/Process Builder to Flows, Aura to LWC, consolidates triggers.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">refactor</span>
+          <span class="trigger-tag">tech debt</span>
+          <span class="trigger-tag">patterns</span>
+          <span class="trigger-tag">legacy</span>
+        </div>
+        <div class="agent-file">📄 agents/16-refactoring.md</div>
+      </div>
+
+      <div class="agent-card cat-strategic">
+        <div class="agent-num">Agent 17</div>
+        <span class="agent-icon">📣</span>
+        <div class="agent-name">User Adoption & Training Agent</div>
+        <div class="agent-desc">In-app guidance walkthroughs, training video scripts, adoption dashboards, A/B test designs, change management emails, Slack announcements, and persona-based quick reference cards.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">adoption</span>
+          <span class="trigger-tag">training</span>
+          <span class="trigger-tag">walkthroughs</span>
+          <span class="trigger-tag">guidance</span>
+        </div>
+        <div class="agent-file">📄 agents/17-user-adoption.md</div>
+      </div>
+
+      <div class="agent-card cat-strategic" style="--card-accent: #fb923c; border-color: rgba(251,146,60,0.4);">
+        <div class="agent-num" style="color:#fb923c;">Agent 18 ✨ NEW</div>
+        <span class="agent-icon">🔬</span>
+        <div class="agent-name">Reverse Engineering Agent</div>
+        <div class="agent-desc">Scans existing Salesforce project folders and auto-generates complete documentation — data dictionary, architecture diagrams, dependency maps, API reference, tech debt report, and developer onboarding guide — purely from code analysis.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">reverse engineer</span>
+          <span class="trigger-tag">auto-doc</span>
+          <span class="trigger-tag">scan project</span>
+          <span class="trigger-tag">analyze</span>
+        </div>
+        <div class="agent-file">📄 agents/18-reverse-engineering.md</div>
+      </div>
+    </div>
+
+    <!-- Coordinator -->
+    <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:#fb923c; margin-bottom:14px;">Coordination</div>
+    <div class="agent-grid">
+      <div class="agent-card cat-coord">
+        <div class="agent-num">Agent 01</div>
+        <span class="agent-icon">🏗️</span>
+        <div class="agent-name">Orchestrator / Architect Agent</div>
+        <div class="agent-desc">Routes requests to specialist agents, designs solution architecture, sequences agent invocation, integrates outputs into cohesive solutions, and gates completion through quality checks.</div>
+        <div class="agent-triggers">
+          <span class="trigger-tag">architecture</span>
+          <span class="trigger-tag">design</span>
+          <span class="trigger-tag">route</span>
+          <span class="trigger-tag">multi-component</span>
+        </div>
+        <div class="agent-file">📄 agents/01-orchestrator.md</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ ARCHITECTURE ═══════════════════ -->
+<section id="architecture" style="background: var(--bg2);">
+  <div class="container">
+    <div class="section-title">🏗️ System Architecture</div>
+    <div class="section-subtitle">How agents collaborate — the orchestration model routes requests to specialist agents who hand off through defined protocols.</div>
+
+    <div class="arch-diagram">
+      <div class="arch-group">
+        <div class="arch-group-label">User Input Layer</div>
+        <div class="arch-row">
+          <div class="arch-box" style="--box-color: #a78bfa; --box-glow: rgba(167,139,250,0.2);">
+            <span class="box-icon">🎫</span>
+            <div class="box-name" style="color:#a78bfa;">Jira Ticket</div>
+          </div>
+          <div class="arch-box" style="--box-color: #a78bfa; --box-glow: rgba(167,139,250,0.2);">
+            <span class="box-icon">💬</span>
+            <div class="box-name" style="color:#a78bfa;">Direct Request</div>
+          </div>
+          <div class="arch-box" style="--box-color: #a78bfa; --box-glow: rgba(167,139,250,0.2);">
+            <span class="box-icon">🚨</span>
+            <div class="box-name" style="color:#a78bfa;">Prod Alert</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-arrow">↓</div>
+
+      <div class="arch-group" style="border-color: rgba(251,146,60,0.3); background: rgba(251,146,60,0.04);">
+        <div class="arch-group-label" style="color:#fb923c;">Coordination Layer</div>
+        <div class="arch-row">
+          <div class="arch-box" style="--box-color: #fb923c; --box-glow: rgba(251,146,60,0.25); min-width: 200px;">
+            <span class="box-icon">🏗️</span>
+            <div class="box-name" style="color:#fb923c;">Orchestrator Agent</div>
+            <div class="box-num">Classifies · Routes · Integrates</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-arrow">↓ routes to →</div>
+
+      <div class="arch-group" style="border-color: rgba(0,196,255,0.3); background: rgba(0,196,255,0.04);">
+        <div class="arch-group-label" style="color:var(--accent1);">Specialist Agent Layer (parallel execution)</div>
+        <div class="arch-row">
+          <div class="arch-box" style="--box-color: var(--accent1); --box-glow: var(--glow1);">
+            <span class="box-icon">🔷</span>
+            <div class="box-name" style="color:var(--accent1);">Apex</div>
+            <div class="box-num">Agent 02</div>
+          </div>
+          <div class="arch-box" style="--box-color: var(--accent1); --box-glow: var(--glow1);">
+            <span class="box-icon">⚡</span>
+            <div class="box-name" style="color:var(--accent1);">LWC</div>
+            <div class="box-num">Agent 03</div>
+          </div>
+          <div class="arch-box" style="--box-color: var(--accent1); --box-glow: var(--glow1);">
+            <span class="box-icon">🌊</span>
+            <div class="box-name" style="color:var(--accent1);">Flow</div>
+            <div class="box-num">Agent 04</div>
+          </div>
+          <div class="arch-box" style="--box-color: #ec4899; --box-glow: rgba(236,72,153,0.2);">
+            <span class="box-icon">🛡️</span>
+            <div class="box-name" style="color:#ec4899;">Security</div>
+            <div class="box-num">Agent 11</div>
+          </div>
+          <div class="arch-box" style="--box-color: var(--accent3); --box-glow: rgba(16,185,129,0.2);">
+            <span class="box-icon">✅</span>
+            <div class="box-name" style="color:var(--accent3);">Test Gen</div>
+            <div class="box-num">Agent 07</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-arrow">↓ all output passes through →</div>
+
+      <div class="arch-group" style="border-color: rgba(16,185,129,0.3); background: rgba(16,185,129,0.04);">
+        <div class="arch-group-label" style="color:var(--accent3);">Quality Gate Layer</div>
+        <div class="arch-row">
+          <div class="arch-box" style="--box-color: var(--accent3);">
+            <span class="box-icon">🔍</span>
+            <div class="box-name" style="color:var(--accent3);">PMD</div>
+            <div class="box-num">Agent 05</div>
+          </div>
+          <div class="arch-box" style="--box-color: var(--accent3);">
+            <span class="box-icon">📡</span>
+            <div class="box-name" style="color:var(--accent3);">Observability</div>
+            <div class="box-num">Agent 08</div>
+          </div>
+          <div class="arch-box" style="--box-color: var(--accent3);">
+            <span class="box-icon">📚</span>
+            <div class="box-name" style="color:var(--accent3);">Docs</div>
+            <div class="box-num">Agent 10</div>
+          </div>
+          <div class="arch-box" style="--box-color: var(--accent3);">
+            <span class="box-icon">🎫</span>
+            <div class="box-name" style="color:var(--accent3);">Jira Update</div>
+            <div class="box-num">Agent 09</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-arrow">↓</div>
+
+      <div class="arch-group" style="border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.04);">
+        <div class="arch-group-label" style="color:var(--accent4);">Delivery Layer</div>
+        <div class="arch-row">
+          <div class="arch-box" style="--box-color: var(--accent4);">
+            <span class="box-icon">🚀</span>
+            <div class="box-name" style="color:var(--accent4);">DevOps / CI/CD</div>
+            <div class="box-num">Agent 13</div>
+          </div>
+          <div class="arch-box" style="--box-color: var(--accent4);">
+            <span class="box-icon">📊</span>
+            <div class="box-name" style="color:var(--accent4);">Production</div>
+            <div class="box-num">Live</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ WORKFLOWS ═══════════════════ -->
+<section id="workflows">
+  <div class="container">
+    <div class="section-title">🔄 Standard Workflows</div>
+    <div class="section-subtitle">Pre-built agent chains for the most common development scenarios. Use the prompt files in <code>.github/prompts/</code> to activate them.</div>
+
+    <div class="workflow-grid">
+
+      <div class="workflow-card">
+        <h3>📦 New Feature from Jira</h3>
+        <p>Full end-to-end — ticket parsing to production-ready code with tests, docs, and Jira update.</p>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #a78bfa; color:#fff;">1</div>
+            <div><div class="flow-step-text">Parse Jira Ticket</div><div class="flow-step-agent">Jira Agent (09)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #fb923c; color:#fff;">2</div>
+            <div><div class="flow-step-text">Design Solution</div><div class="flow-step-agent">Orchestrator (01)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #ec4899; color:#fff;">3</div>
+            <div><div class="flow-step-text">Security Constraints</div><div class="flow-step-agent">Security Agent (11)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #00c4ff; color:#000;">4</div>
+            <div><div class="flow-step-text">Build Code</div><div class="flow-step-agent">Apex/LWC/Flow Agents (02/03/04)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #f59e0b; color:#000;">5</div>
+            <div><div class="flow-step-text">Add Observability</div><div class="flow-step-agent">Observability Agent (08)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #10b981; color:#fff;">6</div>
+            <div><div class="flow-step-text">Generate Tests</div><div class="flow-step-agent">Test Agent (07)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #10b981; color:#fff;">7</div>
+            <div><div class="flow-step-text">PMD Scan + Docs</div><div class="flow-step-agent">PMD (05) + Docs (10)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #a78bfa; color:#fff;">8</div>
+            <div><div class="flow-step-text">Update Jira + Deploy</div><div class="flow-step-agent">Jira (09) + DevOps (13)</div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px; font-size:0.75rem; color:var(--muted);">📄 prompts/new-feature-workflow.prompt.md</div>
+      </div>
+
+      <div class="workflow-card">
+        <h3>🐛 Production Bug Fix</h3>
+        <p>Root cause analysis from prod logs to minimal fix with regression prevention.</p>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #f59e0b; color:#000;">1</div>
+            <div><div class="flow-step-text">Pull Correlated Logs</div><div class="flow-step-agent">Observability Agent (08)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #ef4444; color:#fff;">2</div>
+            <div><div class="flow-step-text">5-Whys Root Cause</div><div class="flow-step-agent">Debug Agent (06)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #ec4899; color:#fff;">3</div>
+            <div><div class="flow-step-text">Security Check Fix</div><div class="flow-step-agent">Security Agent (11)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #00c4ff; color:#000;">4</div>
+            <div><div class="flow-step-text">Implement Fix</div><div class="flow-step-agent">Apex/LWC/Flow Agent</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #10b981; color:#fff;">5</div>
+            <div><div class="flow-step-text">Regression Test</div><div class="flow-step-agent">Test Agent (07)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #a78bfa; color:#fff;">6</div>
+            <div><div class="flow-step-text">Close Jira Ticket</div><div class="flow-step-agent">Jira Agent (09)</div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px; font-size:0.75rem; color:var(--muted);">📄 prompts/bug-fix-workflow.prompt.md</div>
+      </div>
+
+      <div class="workflow-card">
+        <h3>🔍 Code Review</h3>
+        <p>Full review — PMD + Security (parallel) then Performance + Correctness, ending with test gap analysis.</p>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #10b981; color:#fff;">P1</div>
+            <div><div class="flow-step-text">PMD Scan</div><div class="flow-step-agent">PMD Agent (05) — parallel</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #ec4899; color:#fff;">P1</div>
+            <div><div class="flow-step-text">Security Review</div><div class="flow-step-agent">Security Agent (11) — parallel</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #f59e0b; color:#000;">P2</div>
+            <div><div class="flow-step-text">Performance Review</div><div class="flow-step-agent">Performance Agent (12) — parallel</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #ef4444; color:#fff;">P2</div>
+            <div><div class="flow-step-text">Logic Review</div><div class="flow-step-agent">Debug Agent (06) — parallel</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #10b981; color:#fff;">3</div>
+            <div><div class="flow-step-text">Test Gaps</div><div class="flow-step-agent">Test Agent (07)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #a78bfa; color:#fff;">4</div>
+            <div><div class="flow-step-text">Doc Gaps</div><div class="flow-step-agent">Documentation Agent (10)</div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px; font-size:0.75rem; color:var(--muted);">📄 prompts/code-review-workflow.prompt.md</div>
+      </div>
+
+      <div class="workflow-card">
+        <h3>🔬 Reverse Engineer Project</h3>
+        <p>Auto-generate full documentation suite from existing codebase — no prior knowledge needed.</p>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #fb923c; color:#fff;">1</div>
+            <div><div class="flow-step-text">Full Codebase Scan</div><div class="flow-step-agent">Reverse Engineering Agent (18)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #a78bfa; color:#fff;">2</div>
+            <div><div class="flow-step-text">Polish & Format Docs</div><div class="flow-step-agent">Documentation Agent (10)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #10b981; color:#fff;">3</div>
+            <div><div class="flow-step-text">Validate Tech Debt Findings</div><div class="flow-step-agent">PMD Agent (05)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #ec4899; color:#fff;">4</div>
+            <div><div class="flow-step-text">Flag Security Issues</div><div class="flow-step-agent">Security Agent (11)</div></div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-step-num" style="--step-color: #fb923c; color:#fff;">5</div>
+            <div><div class="flow-step-text">Architecture Diagram Review</div><div class="flow-step-agent">Orchestrator (01)</div></div>
+          </div>
+        </div>
+        <div style="margin-top:16px; font-size:0.75rem; color:var(--muted);">📄 prompts/reverse-engineer-project.prompt.md</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ STANDARDS ═══════════════════ -->
+<section id="standards" style="background: var(--bg2);">
+  <div class="container">
+    <div class="section-title">📋 Non-Negotiable Standards</div>
+    <div class="section-subtitle">Every agent enforces these rules. No exceptions without explicit documented justification.</div>
+    <div class="standards-grid">
+      <div class="standard-card">
+        <div class="standard-icon" style="--std-bg: rgba(0,196,255,0.1); --std-border: rgba(0,196,255,0.2);">⚡</div>
+        <div>
+          <h4>Bulkification</h4>
+          <p>All Apex DML/SOQL handles <code>List&lt;SObject&gt;</code>, never single records. No SOQL or DML inside loops.</p>
+        </div>
+      </div>
+      <div class="standard-card">
+        <div class="standard-icon" style="--std-bg: rgba(236,72,153,0.1); --std-border: rgba(236,72,153,0.2);">🛡️</div>
+        <div>
+          <h4>Security</h4>
+          <p>CRUD/FLS/Sharing enforced on all data access. <code>WITH SECURITY_ENFORCED</code> or <code>stripInaccessible()</code> required.</p>
+        </div>
+      </div>
+      <div class="standard-card">
+        <div class="standard-icon" style="--std-bg: rgba(16,185,129,0.1); --std-border: rgba(16,185,129,0.2);">✅</div>
+        <div>
+          <h4>Test Coverage ≥ 90%</h4>
+          <p>Meaningful assertions only. Bulk (200+), negative, and permission scenarios required in every test class.</p>
+        </div>
+      </div>
+      <div class="standard-card">
+        <div class="standard-icon" style="--std-bg: rgba(245,158,11,0.1); --std-border: rgba(245,158,11,0.2);">🔑</div>
+        <div>
+          <h4>No Hardcoded Values</h4>
+          <p>No hardcoded IDs, URLs, credentials, or environment-specific values. Use Custom Metadata or Named Credentials.</p>
+        </div>
+      </div>
+      <div class="standard-card">
+        <div class="standard-icon" style="--std-bg: rgba(124,58,237,0.1); --std-border: rgba(124,58,237,0.2);">📚</div>
+        <div>
+          <h4>ApexDoc</h4>
+          <p>All public Apex methods documented with purpose, parameters, return, throws, and usage example.</p>
+        </div>
+      </div>
+      <div class="standard-card">
+        <div class="standard-icon" style="--std-bg: rgba(0,196,255,0.1); --std-border: rgba(0,196,255,0.2);">🎨</div>
+        <div>
+          <h4>SLDS Compliance</h4>
+          <p>All LWC uses Salesforce Lightning Design System. Scoped CSS only. Lightning base components over custom HTML.</p>
+        </div>
+      </div>
+      <div class="standard-card">
+        <div class="standard-icon" style="--std-bg: rgba(239,68,68,0.1); --std-border: rgba(239,68,68,0.2);">⚠️</div>
+        <div>
+          <h4>Flow Fault Paths</h4>
+          <p>All Flow DML and callout elements must have a fault connector. No silent failures.</p>
+        </div>
+      </div>
+      <div class="standard-card">
+        <div class="standard-icon" style="--std-bg: rgba(16,185,129,0.1); --std-border: rgba(16,185,129,0.2);">🔍</div>
+        <div>
+          <h4>PMD-Clean</h4>
+          <p>Zero critical and high PMD violations before any commit. ESLint clean on LWC JavaScript.</p>
+        </div>
+      </div>
+      <div class="standard-card">
+        <div class="standard-icon" style="--std-bg: rgba(245,158,11,0.1); --std-border: rgba(245,158,11,0.2);">📡</div>
+        <div>
+          <h4>Observability by Default</h4>
+          <p>All new code instrumented with structured logging, correlation IDs, and governor limit checkpoints.</p>
+        </div>
+      </div>
+      <div class="standard-card">
+        <div class="standard-icon" style="--std-bg: rgba(167,139,250,0.1); --std-border: rgba(167,139,250,0.2);">📝</div>
+        <div>
+          <h4>Docs Alongside Code</h4>
+          <p>Documentation generated at the same time as code — not as a separate task after the fact.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ EXAMPLES ═══════════════════ -->
+<section id="examples">
+  <div class="container">
+    <div class="section-title">💬 Sample Prompts — Ready to Copy &amp; Use</div>
+    <div class="section-subtitle">Click any category tab, then hit <strong>Copy Prompt</strong> to get the full text ready to paste into GitHub Copilot Chat, Claude Code, or any AI assistant. Each prompt is pre-wired to activate the right agents.</div>
+
+    <!-- Category Tabs -->
+    <div class="prompt-tabs">
+      <button class="ptab active"  data-cat="apex" >🔷 Apex</button>
+      <button class="ptab" data-cat="lwc"  >⚡ LWC</button>
+      <button class="ptab" data-cat="flow" >🌊 Flow</button>
+      <button class="ptab" data-cat="debug">🐛 Debug</button>
+      <button class="ptab" data-cat="sec"  >🛡️ Security</button>
+      <button class="ptab" data-cat="obs"  >📡 Observability</button>
+      <button class="ptab" data-cat="jira" >🎫 Jira</button>
+      <button class="ptab" data-cat="docs" >📚 Docs</button>
+      <button class="ptab" data-cat="cicd" >🚀 DevOps</button>
+      <button class="ptab" data-cat="data" >🗂️ Data Migration</button>
+      <button class="ptab" data-cat="ai"   >🤖 Einstein AI</button>
+      <button class="ptab" data-cat="refac">🔨 Refactoring</button>
+      <button class="ptab" data-cat="adopt">📣 Adoption</button>
+      <button class="ptab" data-cat="rev"  >🔬 Reverse Eng.</button>
+      <button class="ptab" data-cat="full" >🏗️ Full Workflow</button>
+    </div>
+
+    <!-- ─────────── APEX ─────────── -->
+    <div class="prompt-panel active" id="panel-apex">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Case Auto-Assignment Service</h4>
+          <span class="prompt-badge badge-apex">Apex</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">02 Apex Dev</span>
+          <span class="agent-chip primary">07 Test Gen</span>
+          <span class="agent-chip">05 PMD</span>
+          <span class="agent-chip">08 Observability</span>
+          <span class="agent-chip">11 Security</span>
+          <span class="agent-chip">10 Docs</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Build a service that routes newly created Cases to queues based on Case Type, using a Custom Metadata routing matrix. Must handle 200+ bulk records, enforce FLS, and log every routing decision.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-apex-1" spellcheck="false">Acting as the Apex Development Agent, Security Agent, Test Generation Agent, and Observability Agent:
+
+Build a Case auto-assignment service for Salesforce with the following requirements:
+- Route Cases to queues based on Case Type (Technical, Billing, General)
+- Routing rules stored in Custom Metadata Type: CaseRouting__mdt (fields: CaseType__c, QueueApiName__c, Priority__c)
+- Must be bulkified — handle List<Case> (200+ records in a single transaction)
+- Enforce CRUD/FLS using Security.stripInaccessible()
+- Use with sharing on all classes
+- No hardcoded IDs or queue names
+
+Deliver in this order:
+1. CaseRoutingSelector.cls — SOQL for Custom Metadata and Queue lookups
+2. CaseAutoAssignService.cls — routing logic, Service Layer pattern
+3. CaseTriggerHandler.cls — thin handler calling the service on afterInsert
+4. CaseTrigger.trigger — one trigger, delegates to handler
+5. Nebula Logger instrumentation: entry/exit/exception on all public methods, correlation ID propagated from trigger context
+6. CaseAutoAssignServiceTest.cls — positive (each Case Type), negative (unknown type), bulk (200 records), permission test (System.runAs with minimum-access profile)
+7. PMD compliance summary: AvoidSoqlInLoops, ApexCRUDViolation, ApexSharingViolations
+
+Salesforce Edition: Enterprise | API Version: 62.0 | Framework: Custom Trigger Handler</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: 7 files + test report + PMD summary</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-apex-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Account Deduplication Batch Job</h4>
+          <span class="prompt-badge badge-apex">Apex</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">02 Apex Dev</span>
+          <span class="agent-chip primary">07 Test Gen</span>
+          <span class="agent-chip">05 PMD</span>
+          <span class="agent-chip">08 Observability</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Weekly batch job to find and merge duplicate Accounts by fuzzy Name + BillingCity match, keeping the oldest record and logging all merges to a custom audit object.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-apex-2" spellcheck="false">Acting as the Apex Development Agent and Test Generation Agent:
+
+Build an Account deduplication batch job with the following spec:
+- Batchable class: AccountDeduplicationBatch (implements Database.Batchable, Database.Stateful)
+- Match criteria: same Name (case-insensitive) AND same BillingCity
+- Merge action: keep oldest record (CreatedDate ASC), merge all duplicates into it
+- Audit: create MergeAudit__c record for every merge (fields: MasterAccountId__c, DuplicateAccountId__c, MergedDate__c, MergedBy__c)
+- Schedulable wrapper: AccountDeduplicationScheduler — runs every Sunday midnight
+- Batch size: 50 (conservative for merge governor limits)
+- Transaction Finalizer: log success/failure count to Nebula Logger after each batch chunk
+- use with sharing, Security.stripInaccessible() before DML
+- Invocable method on the service so admins can trigger from Flow
+
+Test class requirements:
+- testBatch_FindsAndMergesDuplicates — 3 pairs of duplicates
+- testBatch_NoDuplicates_NoMerge — clean data
+- testBatch_200AccountsNoDuplicates — bulk test (no errors)
+- testScheduler_SchedulesCorrectly
+- testAuditRecordCreated — verify MergeAudit__c written
+
+Salesforce Edition: Enterprise | API Version: 62.0</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Batch + Scheduler + Selector + Audit object + Test class</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-apex-2', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>REST API Endpoint for Opportunity</h4>
+          <span class="prompt-badge badge-apex">Apex REST</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">02 Apex Dev</span>
+          <span class="agent-chip">11 Security</span>
+          <span class="agent-chip primary">07 Test Gen</span>
+          <span class="agent-chip">10 Docs</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> External CRM needs a REST endpoint to read and create Opportunities. Must enforce FLS, return structured JSON errors, and be fully documented for the integration team.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-apex-3" spellcheck="false">Acting as the Apex Development Agent, Security Agent, and Documentation Agent:
+
+Build a REST API controller for Opportunities:
+
+Endpoint: /services/apexrest/v1/opportunities/
+
+Methods:
+- GET /v1/opportunities/{id} — return Opportunity by Salesforce Id or ExternalId__c
+- POST /v1/opportunities — create Opportunity, return new Id
+- PATCH /v1/opportunities/{id} — update stage, amount, closeDate only
+
+Security requirements:
+- with sharing on all classes
+- WITH SECURITY_ENFORCED on all SOQL
+- Return HTTP 403 with message if FLS check fails (don't expose field names)
+- Input sanitization: String.escapeSingleQuotes on all string inputs
+- No hardcoded record type Ids — query by DeveloperName
+
+Response format:
+{
+  "success": true,
+  "data": { ...opportunity fields },
+  "errors": [],
+  "correlationId": "sfdc-opp-xxxxxxxx"
+}
+
+Deliver:
+1. OpportunityApiController.cls with @RestResource annotation
+2. OpportunityApiService.cls — business logic separate from REST handler
+3. OpportunityApiControllerTest.cls — GET/POST/PATCH success, 404, 403, malformed input
+4. API Reference documentation (markdown table format)
+
+Salesforce Edition: Enterprise | API Version: 62.0</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Controller + Service + Tests + API docs</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-apex-3', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── LWC ─────────── -->
+    <div class="prompt-panel" id="panel-lwc">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Typeahead Record Search Component</h4>
+          <span class="prompt-badge badge-lwc">LWC</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">03 LWC Dev</span>
+          <span class="agent-chip primary">07 Test Gen</span>
+          <span class="agent-chip">05 PMD</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Reusable search component that parent components can drop in anywhere, with configurable SObject type and fields, debounced input, accessible keyboard navigation, and full Jest coverage.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-lwc-1" spellcheck="false">Acting as the LWC Development Agent and Test Generation Agent:
+
+Build a reusable typeahead record-search LWC component: c-record-search
+
+@api Properties:
+- objectApiName (String) — SObject to search (e.g. 'Account')
+- searchFields (String) — comma-separated fields to search (e.g. 'Name,BillingCity')
+- label (String) — input label (default: 'Search')
+- placeholder (String) — input placeholder
+- maxResults (Integer, default 10) — max results to display
+
+Behavior:
+- Debounce input: 300ms before calling Apex
+- Show spinner while loading
+- Keyboard navigation: arrow keys move through results, Enter selects, Escape closes
+- Dispatch 'recordselect' custom event with { detail: { recordId, recordName } } on selection
+- Show "No results found" state
+- Show error state using reduceErrors utility
+
+Apex controller:
+- RecordSearchController.cls with @AuraEnabled(cacheable=true) searchRecords method
+- Dynamic SOQL using bind variable (not string concat) — no SOQL injection
+- WITH SECURITY_ENFORCED
+- Return List<Map<String,String>> with id and label keys
+
+Jest tests:
+- Renders with default props
+- Shows spinner during load
+- Calls Apex when user types 3+ chars (debounced)
+- Keyboard: arrow navigation, Enter to select, Escape to close
+- Dispatches recordselect event with correct payload
+- Shows error when Apex rejects
+- Shows empty state when Apex returns []
+- Accessibility: aria-expanded, aria-activedescendant, role="listbox"
+
+Targets: lightning__AppPage, lightning__RecordPage, lightning__FlowScreen
+Salesforce Edition: Enterprise | API Version: 62.0</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: 5 component files + Apex + 8 Jest tests</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-lwc-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Renewal Dashboard with Data Table</h4>
+          <span class="prompt-badge badge-lwc">LWC</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">03 LWC Dev</span>
+          <span class="agent-chip">02 Apex Dev</span>
+          <span class="agent-chip primary">07 Test Gen</span>
+          <span class="agent-chip">08 Observability</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Ops team needs a dashboard tab showing all contracts expiring in the next 90 days. Managers can filter, select rows, and bulk-process renewals with a single click.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-lwc-2" spellcheck="false">Acting as the LWC Development Agent, Apex Development Agent, and Test Generation Agent:
+
+Build a c-renewal-dashboard LWC component for the Renewals App tab:
+
+UI Requirements:
+- Summary cards: Total Expiring, Total Value at Risk, My Renewals (3 metric cards)
+- lightning-datatable with columns: Account Name, Contract End Date, ARR, Owner, Status badge
+- Filter bar: date range picker, owner lookup (c-record-search), status multi-select combobox
+- Row actions: "Process Renewal", "View Account"
+- Header button: "Bulk Process Selected" (disabled until rows selected)
+- Loading skeleton while data loads
+- Empty state illustration when no renewals
+
+Data:
+- @wire getRenewals({ ownerId, dateFrom, dateTo, statuses }) — cacheable false (needs refresh)
+- Imperative processRenewals({ renewalIds, correlationId }) — on button click
+- Refresh table after successful processing
+
+Apex (RenewalDashboardController.cls):
+- getRenewals — SOQL on Opportunity WHERE ContractEndDate__c <= 90 days, with sharing, FLS
+- processRenewals — @AuraEnabled, calls RenewalService, returns List<ProcessResult>
+
+Tracking in Apex: log user action 'ProcessRenewals' to Nebula Logger with correlationId generated in LWC
+
+Jest tests:
+- Renders summary cards with correct values
+- Applies filters: calls wire with updated params
+- Row selection: enables Bulk Process button
+- Process success: shows toast, refreshes wire
+- Process error: shows error message
+
+Target: lightning__AppPage (Renewals tab)
+Salesforce Edition: Enterprise | API Version: 62.0</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: LWC + Apex controller + Jest + observability hooks</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-lwc-2', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── FLOW ─────────── -->
+    <div class="prompt-panel" id="panel-flow">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Opportunity Stage Automation (Before Save)</h4>
+          <span class="prompt-badge badge-flow">Flow</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">04 Flow Builder</span>
+          <span class="agent-chip">01 Orchestrator</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Auto-update Forecast Category and Close Quarter fields whenever Stage changes. Must run before save (zero DML), handle recursion, and have a test plan.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-flow-1" spellcheck="false">Acting as the Flow Builder Agent:
+
+Design a before-save Record-Triggered Flow on Opportunity with this spec:
+
+Name: Opportunity_BeforeSave_StageAutomation_v1
+Object: Opportunity
+Trigger: Created or Updated
+Entry Criteria: StageName changed (prior value check) — run only when Stage actually changes
+
+Logic when Stage changes:
+- Stage = "Prospecting" or "Qualification"     → ForecastCategoryName = "Pipeline"
+- Stage = "Needs Analysis" or "Value Proposition" → ForecastCategoryName = "Best Case"
+- Stage = "Proposal/Price Quote" or "Negotiation" → ForecastCategoryName = "Commit"
+- Stage = "Closed Won"  → ForecastCategoryName = "Closed", CloseQuarter__c = current fiscal quarter formula
+- Stage = "Closed Lost" → ForecastCategoryName = "Omitted", set LostReason__c from Description if empty
+
+All updates use "Update Triggering Record" (fast field update — no DML consumed)
+
+Deliver:
+1. Element-by-element design (Start → Decision → Assignment → Update Triggering Record)
+2. Complete variable definitions with types
+3. Entry condition formula to detect Stage change
+4. CloseQuarter__c formula: "Q" & CEILING(MONTH(TODAY())/3) & "-" & YEAR(TODAY())
+5. Recursion guard approach (entry criteria only — no flow variables)
+6. Test plan: table with 8 scenarios covering each stage transition
+7. Naming convention compliance check
+8. Note on why before-save is correct here vs after-save</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Full flow design + element map + test plan</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-flow-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Convert Workflow Rule → Flow</h4>
+          <span class="prompt-badge badge-flow">Migration</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">04 Flow Builder</span>
+          <span class="agent-chip">16 Refactoring</span>
+          <span class="agent-chip">01 Orchestrator</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Convert 3 legacy Workflow Rules on Account to a single after-save Flow, preserving all behavior, adding fault handling, and documenting migration decisions.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-flow-2" spellcheck="false">Acting as the Flow Builder Agent and Refactoring Agent:
+
+Convert these 3 Workflow Rules on Account to a single after-save Record-Triggered Flow:
+
+WFR 1: "Set Account Rating"
+  Trigger: Account created or edited, when AnnualRevenue changes
+  Condition: AnnualRevenue > 1,000,000
+  Action: Field Update — Rating = "Hot"
+
+WFR 2: "Send VP Notification Email"
+  Trigger: Account created or edited
+  Condition: AnnualRevenue > 5,000,000 AND Rating = "Hot"
+  Action: Email Alert — "Large Account Notification" to Account Owner's Manager
+
+WFR 3: "Create Follow-Up Task"
+  Trigger: Account created or edited
+  Condition: Type changed to "Customer"
+  Action: Create Task (Subject = "Welcome Call", Due = Today + 3, Owner = Account Owner)
+
+Deliver:
+1. Single consolidated Flow design: Account_AfterSave_LegacyWFRMigration_v1
+2. Explain how each WFR maps to flow elements
+3. Entry criteria to avoid running on unrelated updates
+4. Fault connector on Task creation element
+5. Element-by-element design showing the consolidated decision tree
+6. Side-by-side behavior comparison: WFR behavior vs Flow equivalent
+7. Gotchas / behavior differences to watch for (e.g. order of evaluation, mixed DML)
+8. Test plan: 5 scenarios verifying each original WFR behavior is preserved</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Flow design + migration analysis + behavior comparison</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-flow-2', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── DEBUG ─────────── -->
+    <div class="prompt-panel" id="panel-debug">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>SOQL Governor Limit — 101 Queries</h4>
+          <span class="prompt-badge badge-debug">Debug</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">06 Debug</span>
+          <span class="agent-chip">08 Observability</span>
+          <span class="agent-chip primary">02 Apex Dev</span>
+          <span class="agent-chip">07 Test Gen</span>
+          <span class="agent-chip">05 PMD</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Paste a stack trace showing LimitException in production. Get a 5-Whys root cause, minimal fix, and regression test.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-debug-1" spellcheck="false">Acting as the Debug Agent, Apex Development Agent, and Test Generation Agent:
+
+Diagnose and fix this production error:
+
+ERROR: System.LimitException: Too many SOQL queries: 101
+
+Stack Trace:
+  Class.ContactSyncService.syncContactsForAccount: line 34, column 1
+  Class.AccountTriggerHandler.afterUpdate: line 18, column 1
+  Trigger.AccountTrigger: line 1, column 1
+
+Context:
+- Error occurs when bulk-updating Accounts via Data Loader (200 records at once)
+- Works fine when updating 1-2 records manually in UI
+- Triggered by the AccountTrigger on after update
+- User Profile: System Administrator
+- Frequency: Every batch import (3x per week)
+- Correlation ID from Observability log: sfdc-acct-a1b2c3d4
+
+Deliver using the Debug Agent protocol:
+1. Root Cause Analysis (5-Whys)
+2. Identify the exact N+1 SOQL pattern from the class name and line hint
+3. Minimal fix: bulkify the SOQL (collect IDs before loop, one query outside loop)
+4. Show BEFORE and AFTER code blocks
+5. Risk assessment: what else could break?
+6. Regression test: testSyncContacts_200Accounts_NoLimitException
+7. PMD scan of the fixed code
+8. Recommended long-term fix: extract SOQL to ContactSyncSelector
+9. Monitoring alert to add to Observability dashboard</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Root cause + fix + before/after + regression test + alert</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-debug-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Mixed DML Operation Error</h4>
+          <span class="prompt-badge badge-debug">Debug</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">06 Debug</span>
+          <span class="agent-chip primary">02 Apex Dev</span>
+          <span class="agent-chip">07 Test Gen</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Test class and setup flow fail with MIXED_DML_OPERATION when inserting User alongside Opportunity in the same transaction.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-debug-2" spellcheck="false">Acting as the Debug Agent and Apex Development Agent:
+
+Diagnose and fix this error in our test class:
+
+ERROR: System.DmlException: Insert failed. First exception on row 0;
+first error: MIXED_DML_OPERATION, DML operation on setup object is not
+permitted after you have updated a non-setup object (or vice versa):
+User, original object: Opportunity: []
+
+Stack Trace:
+  Class.OnboardingServiceTest.testOnboarding_NewUserWithOpportunity: line 45, column 1
+
+Context:
+- Test class tries to: create User (setup object) + create Opportunity (non-setup) in the same @TestSetup
+- The test was added 2 weeks ago when we added "auto-assign new users to pending Opps" feature
+- Works fine in production (not triggered in same transaction there)
+- Other 30 tests in this file still pass
+
+Deliver:
+1. Explain WHY Mixed DML happens (setup vs non-setup object rule)
+2. Fix strategy: System.runAs() wrapper to isolate the User insert
+3. Show the corrected @TestSetup and test method
+4. Explain the correct pattern for testing code that involves both setup and non-setup objects
+5. Check if the PRODUCTION code could ever hit this (e.g. if a Flow or Process Builder runs an Apex action that inserts User and Opp in same transaction)
+6. Regression test pattern for future Mixed DML scenarios</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Root cause + fix + pattern guide + production risk check</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-debug-2', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── SECURITY ─────────── -->
+    <div class="prompt-panel" id="panel-sec">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Full Security Audit — Apex Class</h4>
+          <span class="prompt-badge badge-sec">Security</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">11 Security</span>
+          <span class="agent-chip">05 PMD</span>
+          <span class="agent-chip">07 Test Gen</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Paste an Apex class and get a full OWASP-aligned security audit with CVE-style severity scores, remediated code, and security test cases.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-sec-1" spellcheck="false">Acting as the Security & Compliance Agent:
+
+Perform a full security audit of this Apex class. Apply ALL checks from the agent's security checklist:
+
+[PASTE YOUR APEX CLASS HERE]
+
+Audit scope:
+1. SOQL injection — string concatenation in dynamic SOQL
+2. CRUD violations — DML without Schema.sObjectType checks
+3. FLS violations — SOQL without WITH SECURITY_ENFORCED or stripInaccessible
+4. Sharing model — missing or incorrect sharing keyword
+5. Hardcoded secrets or IDs
+6. Insecure cryptography (MD5, DES, SHA-1 usage)
+7. XSS risk — if this feeds any LWC or VF page
+8. Exception swallowing — empty catch blocks or System.debug-only handlers
+9. Guest user exposure risk (if this is a site controller)
+10. Excessive data exposure — returning more fields than needed
+
+Deliver:
+1. Vulnerability report table: | Severity | OWASP Category | Line | Description |
+2. CVSS-like score (Exploitability × Impact) for each finding
+3. Fully remediated code with inline // FIXED: [reason] comments
+4. 3 security-focused test cases (SOQL injection attempt, FLS restricted user, sharing check)
+5. Compliance attestation: GDPR data-minimization check on returned fields
+6. Risk register entry for any critical findings</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Vulnerability report + remediated code + security tests</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-sec-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>GDPR Compliance Review — PII Fields</h4>
+          <span class="prompt-badge badge-sec">Compliance</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">11 Security</span>
+          <span class="agent-chip">10 Docs</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Review a feature that handles EU customer data (email, DOB, health preferences) and produce a GDPR compliance checklist with code remediation.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-sec-2" spellcheck="false">Acting as the Security & Compliance Agent with GDPR focus:
+
+Review this feature for GDPR compliance. The feature handles EU customer data including:
+- Email addresses (Contact.Email)
+- Date of birth (Contact.Birthdate)
+- Health preferences (Contact.HealthPreferences__c — custom field, free text)
+- Marketing consent (Contact.MarketingConsent__c — checkbox)
+
+The code to review:
+[PASTE YOUR CLASS OR FEATURE DESCRIPTION HERE]
+
+GDPR Checklist (evaluate each):
+1. Data minimization — is only necessary PII being collected and stored?
+2. Consent tracking — is MarketingConsent__c checked before email send?
+3. Right to erasure — is there a path to anonymize this customer's PII on request?
+4. Audit trail — is access to HealthPreferences__c logged via Field History or Event Monitoring?
+5. Cross-border transfer — could this data flow to a non-adequate country via callout?
+6. Retention policy — is there an automated cleanup after N days/years?
+7. Data subject access — could we export all data for a given Contact for a DSAR request?
+8. Breach notification — is there monitoring that would detect bulk data extraction?
+
+Deliver:
+1. GDPR compliance checklist: ✅ Pass / ❌ Fail / ⚠️ Partial for each item
+2. Code fix for each ❌ or ⚠️ item
+3. PII scrubbing function to add to logger (never log HealthPreferences__c raw value)
+4. Consent check guard pattern for email-sending code
+5. Right-to-erase Apex method: Contact.anonymize(contactId)</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: GDPR checklist + code fixes + anonymization method</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-sec-2', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── OBSERVABILITY ─────────── -->
+    <div class="prompt-panel" id="panel-obs">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Instrument Integration Service</h4>
+          <span class="prompt-badge badge-obs">Observability</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">08 Observability</span>
+          <span class="agent-chip">02 Apex Dev</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Add full production observability to an Apex class that calls an external REST API — correlation IDs, latency tracking, callout logging, Datadog metric publishing, and a PagerDuty alert definition.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-obs-1" spellcheck="false">Acting as the Observability Agent:
+
+Add full observability instrumentation to this Apex integration service class:
+
+[PASTE YOUR APEX CLASS HERE]
+
+Requirements:
+1. Correlation ID: generate UUID at method entry, propagate through all calls
+   Format: "sfdc-{classname-prefix}-{8 hex chars}"
+
+2. Structured logging at EVERY:
+   - Public method entry: log method name + parameter summary (PII-scrubbed) + correlationId
+   - Public method exit: log method name + duration ms + output count + correlationId
+   - External callout: log endpoint + HTTP method + request body size + response status + duration ms
+   - DML operation: log object + operation type + record count + success/fail split
+   - Exception catch: log exception type + message + stack trace + correlationId
+
+3. Governor limit checkpoints after every callout:
+   - Log current SOQL count, DML count, CPU time, heap size
+
+4. PII scrubbing: never log raw email, phone, or any field ending in __c that might be PII
+   Use pattern: mask email → ***@domain.com, mask phone → ***-****-XXXX
+
+5. Datadog metric publishing via Platform Event (Observability_Event__e):
+   - Metric: "integration.callout.duration" with tags: {endpoint, status, correlationId}
+   - Metric: "integration.callout.errors" on any non-2xx response
+
+6. Alert definition:
+   - Alert: callout failure rate > 5% over 5 minutes → PagerDuty P1
+   - Alert: callout P99 latency > 5000ms → Slack #salesforce-ops P2
+
+Deliver:
+1. Fully instrumented class with all logging injected
+2. Log schema table: field, type, description, example value
+3. Datadog dashboard panel spec for this integration
+4. Two alert definitions in Datadog monitor format
+5. Runbook for the P1 alert</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Instrumented class + log schema + dashboard spec + runbook</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-obs-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Auto-Create Jira Bug from Prod Error</h4>
+          <span class="prompt-badge badge-obs">Observability + Jira</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">08 Observability</span>
+          <span class="agent-chip primary">09 Jira</span>
+          <span class="agent-chip">02 Apex Dev</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> When a production error fires an alert, automatically create a Jira bug ticket with full context — stack trace, affected users, frequency, correlation ID, and dashboard link.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-obs-2" spellcheck="false">Acting as the Observability Agent and Jira Integration Agent:
+
+Build a production-error-to-Jira pipeline using Platform Events:
+
+Architecture:
+1. Error occurs in production → Nebula Logger captures it with correlationId
+2. Transaction Finalizer (or Logger subscriber) publishes Jira_Bug_Event__e Platform Event
+3. Platform Event subscriber Flow creates Jira ticket via HTTP callout to Jira REST API
+
+Deliver:
+
+Part A — Platform Event definition:
+Jira_Bug_Event__e fields:
+  - Error_Message__c (Text 255) — first 255 chars of exception message
+  - Stack_Trace__c (LongText) — full stack trace
+  - Correlation_Id__c (Text 20) — for Datadog log search link
+  - Component__c (Text 100) — class or flow name
+  - Severity__c (Text 10) — P1/P2/P3 (based on error pattern)
+  - User_Count__c (Number) — estimated affected users
+  - Frequency_Per_Hour__c (Number) — rolling 1-hour count
+
+Part B — JiraTicketPublisher.cls (Apex):
+  - publishBugTicket(String message, Exception e, String correlationId, String component) method
+  - Auto-score severity: LimitException → P1, DmlException → P2, others → P3
+  - Publish Jira_Bug_Event__e
+
+Part C — Jira ticket format to create:
+  Title: [component] - [ErrorType] - [message.left(80)]
+  Priority: Based on severity score
+  Labels: auto-triage, production, [component-lowercase]
+  Description template:
+    Stack Trace: [full trace]
+    Correlation ID: [id]
+    Datadog search: https://app.datadoghq.com/logs?query=correlationId:[id]
+    Frequency: [count] in last hour
+    Affected users: [count]
+
+Part D — Test class: verify Platform Event published, verify correct severity scoring</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Platform Event + Publisher class + Jira template + test</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-obs-2', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── JIRA ─────────── -->
+    <div class="prompt-panel" id="panel-jira">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Parse Jira Ticket → Development Plan</h4>
+          <span class="prompt-badge badge-jira">Jira</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">09 Jira</span>
+          <span class="agent-chip">01 Orchestrator</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Paste a Jira story and get a full parsed development plan — AC extracted, gaps identified, sub-tasks created, estimates given, and a Jira comment ready to post.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-jira-1" spellcheck="false">Acting as the Jira Integration Agent:
+
+Parse this Jira ticket and produce a complete development plan:
+
+TICKET: SF-2045
+SUMMARY: Auto-create renewal Opportunities 90 days before contract expiration
+PRIORITY: High
+EPIC: SF-2000 — Renewal Management System
+
+DESCRIPTION:
+As a Renewal Manager, I want the system to automatically create renewal
+Opportunities 90 days before the Contract End Date on existing Closed Won
+Opportunities, so that my team never misses a renewal.
+
+ACCEPTANCE CRITERIA:
+AC1: When an Opportunity has Stage = "Closed Won" and ContractEndDate__c is
+     within 90 days, a new renewal Opportunity is automatically created.
+AC2: The renewal Opportunity should be linked to the original via RenewalOf__c
+     lookup field.
+AC3: If a renewal Opportunity already exists for that period, do not create a duplicate.
+AC4: The renewal should be assigned to the same owner as the original Opportunity.
+AC5: Account Managers should receive an email notification when a renewal is created.
+AC6: Admins can configure the 90-day window without a code deployment.
+
+Deliver:
+1. Ticket Analysis — extract all ACs, SObjects, personas, integration points
+2. Gaps / Clarifications Needed — post as Jira comment (5-7 questions)
+3. Task Breakdown — sub-tasks with type (Apex/Flow/Config/Test/Docs), estimate in points
+4. Story Point Total with breakdown justification
+5. Agent Invocation Plan — which agents run in what order
+6. Traceability table: AC → Code File → Test Method
+7. Ready-to-paste Jira comment summarizing the plan</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Parsed AC + sub-tasks + estimates + Jira comment</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-jira-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── DOCS ─────────── -->
+    <div class="prompt-panel" id="panel-docs">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Full Documentation Package for a Feature</h4>
+          <span class="prompt-badge badge-doc">Docs</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">10 Documentation</span>
+          <span class="agent-chip">09 Jira</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> A feature is built and tested. Generate the complete documentation suite so nothing needs to be written manually later.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-docs-1" spellcheck="false">Acting as the Documentation Agent:
+
+Generate the complete documentation package for the Case Auto-Assignment feature.
+
+Feature summary:
+- Cases are auto-assigned to queues based on Case Type (Technical/Billing/General)
+- Routing rules stored in CaseRouting__mdt Custom Metadata
+- Implemented as: CaseRoutingSelector + CaseAutoAssignService + CaseTriggerHandler + CaseTrigger
+- Notifies case owner via Flow email alert on assignment
+- Jira ticket: SF-101
+
+Deliver ALL of the following:
+
+1. INLINE ApexDoc for these methods (I will paste the code):
+   [PASTE YOUR APEX CLASS HERE]
+
+2. Feature README (markdown):
+   - Overview and business context (2-3 sentences)
+   - Mermaid architecture diagram (show LWC if any, Apex classes, Flow, DB)
+   - Mermaid sequence diagram (Case created → Trigger → Service → Assignment → Notification)
+   - Components table with responsibilities
+   - Configuration section (how admins add new routing rules to Custom Metadata)
+   - Deployment instructions (sf CLI commands)
+   - Monitoring section (Datadog dashboard link, key metrics, correlation ID pattern)
+   - Troubleshooting table (3-5 common issues + resolution)
+
+3. Architecture Decision Record (ADR):
+   - Decision: Custom Metadata over Custom Settings for routing config
+   - Format: Status / Context / Options considered / Decision / Consequences
+
+4. Admin Runbook:
+   - How to add a new Case Type routing rule (step-by-step with field names)
+   - How to disable routing for a specific type (without deployment)
+   - How to check if the feature is working (verification steps)
+   - What to do if cases are not being assigned (troubleshooting)
+
+5. Release Notes entry (one paragraph, user-facing language, no jargon)</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: ApexDoc + README + ADR + Runbook + Release Notes</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-docs-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── CICD ─────────── -->
+    <div class="prompt-panel" id="panel-cicd">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Full GitHub Actions Pipeline for SFDX</h4>
+          <span class="prompt-badge badge-cicd">DevOps</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">13 DevOps/CI</span>
+          <span class="agent-chip">09 Jira</span>
+          <span class="agent-chip">08 Observability</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> This project has no CI/CD. Build the full GitHub Actions pipeline — PR validation, deploy to QA, manual-approval production deploy — with Jira integration on every step.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-cicd-1" spellcheck="false">Acting as the DevOps & CI/CD Agent:
+
+Build a complete GitHub Actions CI/CD pipeline for this Salesforce DX project.
+
+Project details:
+- Deployment method: SFDX (sf CLI)
+- Environments: Dev Hub → Scratch Org → QA Sandbox → UAT Sandbox → Production
+- Branching strategy: feature/* → develop (QA) → release/* (UAT) → main (Prod)
+- Test frameworks: Apex unit tests + Jest (LWC)
+- Code quality: PMD via sf scanner, ESLint for LWC, Prettier formatting check
+- Jira project key: SF (extract ticket number from branch name)
+- Observability: post-deploy health check via SOQL on Log__c errors
+
+Deliver 3 workflow files:
+
+1. .github/workflows/ci.yml — runs on every push to feature/* and PR to develop/main:
+   - Parallel job 1: PMD scan (fail if any severity ≤ 2 violations)
+   - Parallel job 2: Jest tests (fail if any test fails)
+   - Sequential job 3 (after both pass): Create scratch org → push source → run all Apex tests → check 90% coverage → delete scratch org
+   - Sequential job 4 (on PR only): Post pass/fail comment to Jira ticket extracted from branch name
+
+2. .github/workflows/deploy-qa.yml — runs on push to develop:
+   - Validate deployment → Quick deploy → Run smoke test Apex → 5-min observability health check
+   - Post deploy status to Jira ticket
+
+3. .github/workflows/deploy-prod.yml — manual trigger only (workflow_dispatch):
+   - Inputs: validated deploy ID, Jira release ticket
+   - Requires 2 human approvers (GitHub Environment protection)
+   - Create org snapshot before deploy
+   - Quick deploy → post-deploy smoke test → 5-minute health check window
+   - Auto-comment result to Jira release ticket
+
+Also deliver:
+- Required GitHub Secrets table with descriptions
+- Branch protection rules for main and develop
+- Rollback procedure (step-by-step)</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: 3 workflow YAML files + secrets table + branch rules + rollback</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-cicd-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── DATA MIGRATION ─────────── -->
+    <div class="prompt-panel" id="panel-data">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Legacy CRM → Salesforce Migration Plan</h4>
+          <span class="prompt-badge badge-data">Data Migration</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">14 Data Migration</span>
+          <span class="agent-chip">08 Observability</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Migrate Accounts, Contacts, and Opportunities from a legacy MySQL CRM into Salesforce. Get a complete ETL plan with load order, field mapping, validation, and rollback.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-data-1" spellcheck="false">Acting as the Data Migration Agent:
+
+Design a complete migration plan for moving data from a legacy MySQL CRM to Salesforce.
+
+Source system: MySQL CRM (legacy_crm database)
+Target: Salesforce Enterprise Edition
+
+Objects to migrate:
+1. Accounts (source: companies table, ~50,000 records)
+   Key fields: company_id, company_name, industry_code, annual_revenue, city, state, country
+
+2. Contacts (source: contacts table, ~200,000 records)
+   Key fields: contact_id, company_id (FK), first_name, last_name, email, phone, job_title
+
+3. Opportunities (source: deals table, ~30,000 records)
+   Key fields: deal_id, company_id (FK), deal_name, stage_code, amount, close_date, owner_email
+
+Mapping notes:
+- industry_code is a 2-char code (TC=Technology, HC=Healthcare, MF=Manufacturing)
+- stage_code maps: NEW→Prospecting, QUAL→Qualification, PROP→Proposal, WON→Closed Won, LOST→Closed Lost
+- owner_email should map to Salesforce User by Email field
+- All dates are in format MM/DD/YYYY in source
+
+Deliver:
+1. Field mapping CSV (all 3 objects, include transformation rules column)
+2. Load order with FK dependency justification
+3. External ID strategy (which field serves as ExternalId__c on each object)
+4. Pre-load validation SQL queries (duplicates, null required fields, bad FKs, invalid picklist values)
+5. sf CLI upsert script (shell script with error handling and logging)
+6. Post-load reconciliation SOQL queries (count checks, orphan checks, spot sample)
+7. Cutover strategy recommendation: Big Bang vs Phased — with justification for this data volume
+8. Rollback procedure if error rate exceeds 5%</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Field mapping + SQL validation + ETL script + reconciliation + rollback</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-data-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── EINSTEIN AI ─────────── -->
+    <div class="prompt-panel" id="panel-ai">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Agentforce Case Triage Agent</h4>
+          <span class="prompt-badge badge-ai">Agentforce</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">15 Einstein AI</span>
+          <span class="agent-chip">02 Apex Dev</span>
+          <span class="agent-chip">07 Test Gen</span>
+          <span class="agent-chip">10 Docs</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Build an Agentforce agent that auto-triages incoming support cases — classifies type, assesses urgency, routes to the right queue, and drafts a first response.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-ai-1" spellcheck="false">Acting as the Einstein AI Agent, Apex Development Agent, and Documentation Agent:
+
+Design and build an Agentforce case triage agent for a B2B SaaS support team.
+
+Agent Design:
+- Name: Case Triage Assistant
+- Role: Auto-classify and route new support cases; draft first customer response
+- Out of scope: making promises about resolution time, issuing refunds
+
+Topics (2):
+1. Case Classification — classify type, urgency, affected product
+2. Queue Routing — recommend correct queue and specialist, explain why
+
+Actions needed:
+1. GetCaseDetails — @InvocableMethod Apex that returns Case fields given a Case Id
+2. ClassifyCase — Prompt Template that takes case subject + description → returns JSON classification
+3. DraftResponse — Prompt Template that drafts a warm, professional first response
+4. RouteToQueue — @InvocableMethod that updates Case OwnerId to recommended queue
+
+Prompt Template: CaseClassification
+- Grounding: Case fields (subject, description, account name, contact name)
+- RAG: top 3 Knowledge Articles retrieved by semantic similarity
+- Output format (JSON):
+  { "caseType": "Technical|Billing|GeneralInquiry|FeatureRequest",
+    "urgency": "Critical|High|Medium|Low",
+    "urgencyReason": "one sentence",
+    "recommendedQueue": "queue API name",
+    "suggestedResponse": "2-3 sentence draft" }
+
+Trust Layer config:
+- Mask: email addresses, phone numbers before sending to LLM
+- Audit: log all prompts and responses (30-day retention)
+- Toxicity filter: block harmful input and output
+
+Evaluation test set: 5 golden cases with expected JSON output
+Token budget: estimate input + output tokens per call, monthly cost at 1000 cases/day
+
+Deliver:
+1. Agent Blueprint (Topics + Actions + Instructions system prompt)
+2. Prompt Template XML for CaseClassification
+3. GetCaseDetails.cls — @InvocableMethod
+4. RouteToQueue.cls — @InvocableMethod
+5. Evaluation test set (5 cases + expected outputs)
+6. Token cost model</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Agent blueprint + Prompt Templates + 2 Apex actions + eval set + cost model</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-ai-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── REFACTORING ─────────── -->
+    <div class="prompt-panel" id="panel-refac">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Tech Debt Audit &amp; Roadmap</h4>
+          <span class="prompt-badge badge-refac">Refactoring</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">16 Refactoring</span>
+          <span class="agent-chip">05 PMD</span>
+          <span class="agent-chip">07 Test Gen</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Paste a legacy Apex class and get a scored tech debt inventory, refactoring plan, before/after code, and a prioritized sprint roadmap.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-refac-1" spellcheck="false">Acting as the Refactoring & Tech Debt Agent:
+
+Perform a full tech debt audit and produce a refactoring roadmap for this Apex code:
+
+[PASTE YOUR APEX CLASS(ES) HERE]
+
+Audit using the full code smell catalog:
+1. God class / excessive length (>1000 lines, >50 methods)
+2. Long methods (>50 lines per method)
+3. Duplicate SOQL (same query in multiple places)
+4. Multiple triggers per object
+5. SOQL in loops (N+1 pattern)
+6. DML in loops
+7. Hardcoded IDs, record type names, profile names
+8. No sharing keyword (or wrong sharing)
+9. Missing / weak test coverage (seeAllData=true, no assertions, no bulk test)
+10. Missing selector layer (SOQL scattered across classes)
+11. Missing service layer (business logic in trigger handler)
+12. Active Workflow Rules or Process Builder (to migrate to Flow)
+13. Aura components (to migrate to LWC)
+
+Score each finding: Critical=4, High=3, Medium=2, Low=1
+
+Deliver:
+1. Tech debt inventory table: | ID | Severity | Score | Description | File | Line | Effort (pts) |
+2. Total score and percentile benchmark ("this org is in the top X% for tech debt")
+3. Refactoring roadmap — 3 sprints, sorted by severity:
+   - Sprint 1: Critical items (fix before next release)
+   - Sprint 2: High items (quality risk)
+   - Sprint 3: Medium items (maintainability)
+4. Before/after code sample for the highest-severity finding
+5. Risk assessment: what could break for each sprint's changes
+6. Test coverage delta: current % → projected % after each sprint
+7. PMD violation count: before → after</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Debt inventory + roadmap + before/after code + risk assessment</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-refac-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── ADOPTION ─────────── -->
+    <div class="prompt-panel" id="panel-adopt">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Feature Launch Adoption Package</h4>
+          <span class="prompt-badge badge-adopt">Adoption</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">17 User Adoption</span>
+          <span class="agent-chip">08 Observability</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> A new feature is going live in 2 weeks. Get the full adoption package — walkthrough, email, Slack post, training script, quick reference card, and an adoption dashboard spec.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-adopt-1" spellcheck="false">Acting as the User Adoption & Training Agent:
+
+Create a full adoption package for this feature launch:
+
+Feature: Renewal Dashboard
+Target users: Account Executives (50 users), Renewal Managers (10 users)
+Launch date: 2 weeks from now
+Business value: Saves 2 hrs/week per rep on manual contract tracking
+Access path: Accounts App → "Renewals" tab
+
+Key user actions:
+1. View contracts expiring in next 90 days (filter by owner/region)
+2. Click "Process Renewal" on a row to create a renewal Opportunity
+3. Use "Bulk Process" to process all at once
+4. View adoption metrics in Team View (managers only)
+
+Deliver:
+
+1. In-App Guidance Walkthrough (4 steps):
+   - Element selectors, copy text, button labels, trigger conditions
+   - Show once per user, 3 days after launch date
+
+2. Launch Email (ready to send):
+   - Subject line, body with 3 bullet points, call to action, links section
+
+3. Slack Announcement (ready to post in #sales-team):
+   - Emoji-rich, concise, includes quick start steps
+
+4. Training Video Script (5 minutes):
+   - Time-coded with screen action callouts [HIGHLIGHT: element]
+
+5. Quick Reference Card (ASCII art card format):
+   - Access path, key actions, status icon legend, keyboard shortcuts, help contacts
+
+6. Adoption Dashboard Spec:
+   - 3 metrics to track (Reach, Engagement, Outcome)
+   - SOQL queries to capture each (using Feature_Usage_Event__e Platform Event)
+   - Alert threshold: if < 40% of users activate within 2 weeks, send manager report
+
+7. Adoption Platform Event instrumentation:
+   - What to track in LWC (which user actions to log)
+   - Feature_Usage_Event__e field values for each action</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Walkthrough + Email + Slack + Video script + QR card + Dashboard spec</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-adopt-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── REVERSE ENGINEERING ─────────── -->
+    <div class="prompt-panel" id="panel-rev">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Auto-Document Entire Salesforce Project</h4>
+          <span class="prompt-badge badge-rev">Reverse Eng.</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">18 Reverse Eng.</span>
+          <span class="agent-chip">10 Docs</span>
+          <span class="agent-chip">05 PMD</span>
+          <span class="agent-chip">11 Security</span>
+          <span class="agent-chip">01 Orchestrator</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> You've just inherited a Salesforce project with almost no documentation. Run the reverse engineering agent to generate the complete doc suite from the code.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-rev-1" spellcheck="false">Acting as the Reverse Engineering Agent, Documentation Agent, PMD Agent, and Security Agent:
+
+Scan and document this Salesforce project. Source path: force-app/main/default/
+
+Run this analysis protocol in order:
+
+STEP 1 — Inventory (report counts for each):
+- Apex classes (total, breakdown: *Service, *Selector, *Handler, *Test, *Controller, other)
+- Apex triggers (and which objects they're on)
+- LWC components
+- Flows (by type: record-triggered, screen, scheduled, autolaunched)
+- Custom Objects
+- Custom Fields (per object)
+- Apex REST endpoints (@RestResource)
+- @InvocableMethod (callable from Flow)
+- @AuraEnabled (callable from LWC)
+- Active Workflow Rules / Process Builders (flag as migration candidates)
+
+STEP 2 — Data Dictionary:
+For each Custom Object found: generate a field table (API Name, Type, Required, Description inferred from label)
+
+STEP 3 — Architecture Diagram (Mermaid):
+Show triggers → handlers → services → selectors → external systems
+Show LWC → Apex controllers
+Show Flows → invocable Apex
+
+STEP 4 — Dependency Map:
+For each Apex class: who calls it, what it calls, what LWC wire/imports it
+
+STEP 5 — Automation Inventory:
+Table of all Triggers, Flows, WFRs, PBs with: Object, Events, Purpose (inferred), Last Modified
+
+STEP 6 — Tech Debt Surface:
+- SOQL in loops (grep results)
+- Multiple triggers per object
+- Missing sharing keywords
+- Test classes with seeAllData=true
+- Hardcoded 18-char IDs
+- Active WFRs or PBs (deprecated automation)
+
+STEP 7 — Developer Onboarding Guide:
+- Prerequisites and auth steps
+- Scratch org creation commands
+- Key classes to read first (inferred from naming)
+- "Things NOT to do" (derived from tech debt findings)
+
+Mark confidence: [HIGH] = read from code directly, [INFERRED] = derived from naming, [VERIFY] = uncertain</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: 8 docs — Overview + Dictionary + Architecture + Deps + Automation + Debt + API + Onboarding</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-rev-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─────────── FULL WORKFLOW ─────────── -->
+    <div class="prompt-panel" id="panel-full">
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>End-to-End Feature: Renewal Management</h4>
+          <span class="prompt-badge badge-full">Full Stack</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">09 Jira</span>
+          <span class="agent-chip primary">01 Orchestrator</span>
+          <span class="agent-chip primary">11 Security</span>
+          <span class="agent-chip primary">02 Apex Dev</span>
+          <span class="agent-chip primary">03 LWC Dev</span>
+          <span class="agent-chip">04 Flow Builder</span>
+          <span class="agent-chip">08 Observability</span>
+          <span class="agent-chip">07 Test Gen</span>
+          <span class="agent-chip">05 PMD</span>
+          <span class="agent-chip">10 Docs</span>
+          <span class="agent-chip">13 DevOps</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> Run the complete multi-agent chain to build a full feature from Jira ticket to production-ready artifacts. All 11 agents activated in sequence.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-full-1" spellcheck="false">Acting as the Salesforce Multi-Agent Development System v2:
+
+Process Jira ticket SF-2045 end-to-end using the full agent chain.
+
+TICKET SF-2045:
+Summary: Auto-create renewal Opportunities 90 days before contract expiration
+Priority: High | Edition: Enterprise | API: 62.0 | Framework: Custom Trigger Handler
+
+Acceptance Criteria:
+- AC1: Renewal Opportunity created when ContractEndDate__c <= 90 days AND Stage = Closed Won
+- AC2: Linked to original via RenewalOf__c lookup
+- AC3: No duplicate renewal if one already exists for that period
+- AC4: Assigned to same owner as original Opportunity
+- AC5: Email notification to Account Manager on renewal creation
+- AC6: 90-day window configurable via Custom Metadata (no deployment required)
+
+Run agents IN THIS ORDER — show output from each before proceeding to next:
+
+STEP 1: Jira Agent (09)
+  → Parse ticket, extract all ACs, identify SObjects/personas, flag 3 clarifying questions
+
+STEP 2: Orchestrator Agent (01)
+  → Design solution: Batch + Service + Selector + LWC dashboard + Flow notification
+  → Choose patterns, define component responsibilities, sequence remaining agents
+
+STEP 3: Security Agent (11) — BEFORE any code
+  → Define security constraints: FLS fields, sharing model, PII considerations
+
+STEP 4: Apex Development Agent (02)
+  → RenewalOpportunitySelector.cls
+  → RenewalOpportunityService.cls (with isRenewalExisting check)
+  → RenewalBatchJob.cls (Batchable + Stateful)
+  → RenewalConfig__mdt Custom Metadata Type definition
+
+STEP 5: LWC Development Agent (03)
+  → c-renewal-dashboard: summary cards + datatable + bulk process button
+  → RenewalDashboardController.cls
+
+STEP 6: Flow Builder Agent (04)
+  → Renewal_AfterCreate_NotifyAccountManager_v1 (after insert on Opportunity)
+
+STEP 7: Observability Agent (08)
+  → Inject Nebula Logger into all Apex classes
+  → Correlation ID: "sfdc-renewal-{8hex}"
+  → Datadog dashboard spec + 2 alert definitions
+
+STEP 8: Test Generation Agent (07)
+  → RenewalOpportunityServiceTest.cls (AC1-AC6 mapped to test methods, 200-record bulk)
+  → Jest tests for c-renewal-dashboard
+  → UAT checklist mapped to each AC
+
+STEP 9: PMD Agent (05)
+  → Scan all generated code, report violations, apply fixes
+
+STEP 10: Documentation Agent (10)
+  → Feature README with Mermaid diagrams
+  → ADR: Custom Metadata over Custom Settings
+  → Admin runbook for changing the 90-day window
+  → Release notes entry
+
+STEP 11: DevOps Agent (13) + Jira Agent (09)
+  → Update CI pipeline if new test patterns introduced
+  → Post complete artifact list to SF-2045 as Jira comment
+  → Transition ticket to "Ready for Review"</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: 15+ files — all Apex, LWC, Flow, tests, docs, Jira update, CI config</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-full-1', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+      <div class="pcard">
+        <div class="pcard-head">
+          <h4>Production Bug → Fix → Close Ticket</h4>
+          <span class="prompt-badge badge-debug">Full Bug Workflow</span>
+        </div>
+        <div class="pcard-agents">
+          <span class="agent-chip primary">08 Observability</span>
+          <span class="agent-chip primary">06 Debug</span>
+          <span class="agent-chip">11 Security</span>
+          <span class="agent-chip primary">02 Apex Dev</span>
+          <span class="agent-chip">07 Test Gen</span>
+          <span class="agent-chip">05 PMD</span>
+          <span class="agent-chip">09 Jira</span>
+        </div>
+        <div class="pcard-scenario">
+          <strong>Scenario:</strong> A production alert fires. Run the full bug-fix agent chain from log analysis through to Jira ticket closure.
+        </div>
+        <div class="pcard-prompt">
+          <textarea id="prompt-full-2" spellcheck="false">Acting as the Salesforce Multi-Agent Development System v2 — Bug Fix Workflow:
+
+PRODUCTION ALERT RECEIVED:
+Error: System.LimitException: Too many SOQL queries: 101
+Time: 2026-05-24 09:15 UTC
+Component: RenewalBatchJob
+Frequency: 3 occurrences this morning
+Correlation ID: sfdc-renewal-a1b2c3d4
+Affected Users: 0 (background batch job)
+Jira Ticket: SF-2089 (auto-created by Observability Agent)
+
+Stack Trace:
+  Class.RenewalOpportunitySelector.getExpiringOpportunities: line 47, column 1
+  Class.RenewalOpportunityService.processRenewals: line 23, column 1
+  Class.RenewalBatchJob.execute: line 15, column 1
+
+Run agents IN THIS ORDER:
+
+STEP 1: Observability Agent (08)
+  → Pull correlated logs for sfdc-renewal-a1b2c3d4
+  → Identify pattern: has this happened before? Any growth trend?
+  → Pull governor limit snapshot from the failing transaction logs
+
+STEP 2: Debug Agent (06)
+  → 5-Whys root cause analysis
+  → Identify the exact SOQL in loop pattern from class + line hint
+  → Assess: is this a data volume growth problem or a code defect?
+
+STEP 3: Security Agent (11)
+  → Verify the proposed fix doesn't introduce new CRUD/FLS issues
+
+STEP 4: Apex Development Agent (02)
+  → Show the minimal fix: bulkify the SOQL in RenewalOpportunitySelector
+  → Before/after code blocks (just the changed method)
+
+STEP 5: Test Generation Agent (07)
+  → Write testRenewalBatch_200Records_NoSoqlLimitException (regression test)
+  → Verify this test would have CAUGHT the bug if it had been written originally
+
+STEP 6: PMD Agent (05)
+  → Scan the fixed code: confirm AvoidSoqlInLoops is now resolved
+  → Check for any OTHER instances of the same pattern in the codebase
+
+STEP 7: Jira Agent (09)
+  → Update SF-2089 with: root cause (1 sentence), fix (file + line), regression test added
+  → Transition ticket to Closed
+  → Add to tech debt backlog: scan full codebase for same pattern (new ticket SF-2090)</textarea>
+        </div>
+        <div class="pcard-footer">
+          <div class="pcard-output">📄 Output: Root cause + fix + regression test + PMD report + Jira closed</div>
+          <button class="copy-btn" onclick="copyPrompt('prompt-full-2', this)">⎘ Copy Prompt</button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<script>
+// Tab switching
+document.querySelectorAll('.ptab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const cat = tab.dataset.cat;
+    document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.prompt-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    const panel = document.getElementById('panel-' + cat);
+    if (panel) panel.classList.add('active');
+  });
+});
+
+// Copy button
+function copyPrompt(textareaId, btn) {
+  const ta = document.getElementById(textareaId);
+  if (!ta) return;
+  navigator.clipboard.writeText(ta.value).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '⎘ Copy Prompt';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    ta.select();
+    document.execCommand('copy');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '⎘ Copy Prompt';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+
+<!-- ═══════════════════ FILE STRUCTURE ═══════════════════ -->
+<section id="files" style="background: var(--bg2);">
+  <div class="container">
+    <div class="section-title">📁 File Structure</div>
+    <div class="section-subtitle">All 18 agents plus 4 workflow prompts are stored in your project's <code>.github/</code> directory.</div>
+
+    <style>
+      .tree { font-family: 'Cascadia Code','Fira Code',monospace; font-size:0.82rem; }
+      .tree ul { list-style:none; padding:0; margin:0; }
+      .tree li { position:relative; padding:0; }
+      .tree-root > li { padding-left:0; }
+      .tree ul li { padding-left:28px; }
+      .tree ul li::before {
+        content:''; position:absolute; left:10px; top:0;
+        border-left:1px solid var(--border); height:100%;
+      }
+      .tree ul li:last-child::before { height:13px; }
+      .tree ul li::after {
+        content:''; position:absolute; left:10px; top:13px;
+        border-bottom:1px solid var(--border); width:12px;
+      }
+      .tree-item {
+        display:flex; align-items:center; gap:8px;
+        padding:5px 8px; border-radius:6px; line-height:1.3;
+        transition: background 0.15s;
+      }
+      .tree-item:hover { background:rgba(255,255,255,0.04); }
+      .tree-icon { font-size:0.9rem; flex-shrink:0; }
+      .tree-name { color:var(--text); }
+      .tree-name.is-dir { color:var(--accent4); font-weight:700; }
+      .tree-name.is-root { color:var(--accent4); font-weight:700; font-size:0.95rem; }
+      .tree-desc { color:var(--muted); font-size:0.72rem; font-style:italic; margin-left:4px; }
+      .tree-tag {
+        font-size:0.62rem; font-weight:700; padding:1px 6px;
+        border-radius:4px; margin-left:4px; vertical-align:middle;
+      }
+      .tree-tag.new  { background:rgba(16,185,129,0.15); color:var(--accent3); border:1px solid rgba(16,185,129,0.3); }
+      .tree-tag.core { background:rgba(0,196,255,0.1);   color:var(--accent1); border:1px solid rgba(0,196,255,0.2); }
+      .tree-tag.auto { background:rgba(245,158,11,0.1);  color:var(--accent4); border:1px solid rgba(245,158,11,0.2); }
+    </style>
+
+    <div style="background:rgba(0,0,0,0.35); border:1px solid var(--border); border-radius:14px; padding:24px 28px;">
+      <!-- Window chrome dots -->
+      <div style="display:flex;gap:8px;margin-bottom:20px;align-items:center;">
+        <div style="width:13px;height:13px;border-radius:50%;background:#ff5f56;"></div>
+        <div style="width:13px;height:13px;border-radius:50%;background:#ffbd2e;"></div>
+        <div style="width:13px;height:13px;border-radius:50%;background:#27c93f;"></div>
+        <span style="margin-left:12px;font-size:0.72rem;color:var(--muted);font-family:monospace;">sfdcdev2/.github/</span>
+      </div>
+
+      <div class="tree">
+        <ul class="tree-root">
+          <li>
+            <div class="tree-item">
+              <span class="tree-icon">📁</span>
+              <span class="tree-name is-root">.github/</span>
+            </div>
+            <ul>
+              <li>
+                <div class="tree-item">
+                  <span class="tree-icon">📋</span>
+                  <span class="tree-name">copilot-instructions.md</span>
+                  <span class="tree-tag core">auto-loaded</span>
+                  <span class="tree-desc">Global instructions — GitHub Copilot reads this automatically</span>
+                </div>
+              </li>
+              <li>
+                <div class="tree-item">
+                  <span class="tree-icon">🌐</span>
+                  <span class="tree-name">AGENTS-GUIDE.html</span>
+                  <span class="tree-desc">This interactive documentation file</span>
+                </div>
+              </li>
+
+              <!-- agents/ folder -->
+              <li>
+                <div class="tree-item" style="margin-top:6px;">
+                  <span class="tree-icon">📂</span>
+                  <span class="tree-name is-dir">agents/</span>
+                  <span class="tree-desc">18 specialist agent definition files</span>
+                </div>
+                <ul>
+                  <li><div class="tree-item"><span class="tree-icon">🏗️</span><span class="tree-name">01-orchestrator.md</span><span class="tree-desc">Routes requests, sequences agents, integrates outputs</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">🔷</span><span class="tree-name">02-apex-development.md</span><span class="tree-desc">Triggers, batch, queueable, service layer</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">⚡</span><span class="tree-name">03-lwc-development.md</span><span class="tree-desc">LWC components, Jest, SLDS, accessibility</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">🌊</span><span class="tree-name">04-flow-builder.md</span><span class="tree-desc">Record-triggered, screen, scheduled flows</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">🔍</span><span class="tree-name">05-pmd-code-quality.md</span><span class="tree-desc">PMD rules, ESLint, code quality gates</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">🐛</span><span class="tree-name">06-debug.md</span><span class="tree-desc">5-Whys root cause, error pattern library</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">✅</span><span class="tree-name">07-test-generation.md</span><span class="tree-desc">Apex tests, Jest, E2E Playwright, UAT</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">📡</span><span class="tree-name">08-observability.md</span><span class="tree-desc">Logging, correlation IDs, Datadog, alerts</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">🎫</span><span class="tree-name">09-jira-integration.md</span><span class="tree-desc">Parse tickets, estimates, traceability, updates</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">📚</span><span class="tree-name">10-documentation.md</span><span class="tree-desc">ApexDoc, README, ADR, runbook, release notes</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">🛡️</span><span class="tree-name">11-security-compliance.md</span><span class="tree-desc">OWASP, CRUD/FLS, GDPR, HIPAA, PCI</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">⚡</span><span class="tree-name">12-performance-optimization.md</span><span class="tree-desc">SOQL selectivity, N+1, Platform Cache</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">🚀</span><span class="tree-name">13-devops-cicd.md</span><span class="tree-desc">GitHub Actions pipelines, deploy, rollback</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">🗂️</span><span class="tree-name">14-data-migration.md</span><span class="tree-desc">ETL, field mapping, cutover, reconciliation</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">🤖</span><span class="tree-name">15-einstein-ai.md</span><span class="tree-desc">Agentforce, Prompt Builder, RAG, Trust Layer</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">🔨</span><span class="tree-name">16-refactoring.md</span><span class="tree-desc">Tech debt scoring, pattern migration, WFR→Flow</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">📣</span><span class="tree-name">17-user-adoption.md</span><span class="tree-desc">Walkthroughs, training, A/B tests, dashboards</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">🔬</span><span class="tree-name">18-reverse-engineering.md</span><span class="tree-tag new">NEW</span><span class="tree-desc">Auto-generate docs from existing codebase</span></div></li>
+                </ul>
+              </li>
+
+              <!-- prompts/ folder -->
+              <li>
+                <div class="tree-item" style="margin-top:6px;">
+                  <span class="tree-icon">📂</span>
+                  <span class="tree-name is-dir">prompts/</span>
+                  <span class="tree-desc">Reusable workflow prompt files (.prompt.md)</span>
+                </div>
+                <ul>
+                  <li><div class="tree-item"><span class="tree-icon">📝</span><span class="tree-name">new-feature-workflow.prompt.md</span><span class="tree-desc">Jira ticket → production-ready code (8-step chain)</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">📝</span><span class="tree-name">bug-fix-workflow.prompt.md</span><span class="tree-desc">Prod alert → root cause → fix → Jira closed</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">📝</span><span class="tree-name">code-review-workflow.prompt.md</span><span class="tree-desc">PMD + Security + Perf + Logic (parallel agents)</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">📝</span><span class="tree-name">reverse-engineer-project.prompt.md</span><span class="tree-desc">Scan codebase → generate all 8 doc artifacts</span></div></li>
+                </ul>
+              </li>
+
+              <!-- workflows/ folder -->
+              <li>
+                <div class="tree-item" style="margin-top:6px;">
+                  <span class="tree-icon">📂</span>
+                  <span class="tree-name is-dir">workflows/</span>
+                  <span class="tree-desc">GitHub Actions CI/CD — generated by Agent 13</span>
+                </div>
+                <ul>
+                  <li><div class="tree-item"><span class="tree-icon">⚙️</span><span class="tree-name">ci.yml</span><span class="tree-tag auto">auto-run</span><span class="tree-desc">PR validation: PMD + Jest + Scratch Org + Jira comment</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">⚙️</span><span class="tree-name">deploy-qa.yml</span><span class="tree-tag auto">auto-run</span><span class="tree-desc">Deploy to QA on develop merge + smoke test</span></div></li>
+                  <li><div class="tree-item"><span class="tree-icon">⚙️</span><span class="tree-name">deploy-prod.yml</span><span class="tree-desc">Production deploy — manual trigger, 2 approvers required</span></div></li>
+                </ul>
+              </li>
+
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ QUICKSTART ═══════════════════ -->
+<section id="quickstart">
+  <div class="container">
+    <div class="section-title">🚀 Quick Start</div>
+    <div class="section-subtitle">Three ways to start using the agents immediately.</div>
+
+    <div class="callout callout-info">
+      <div class="callout-icon">ℹ️</div>
+      <div>All agent files are already deployed to <code>.github/agents/</code> in your project. GitHub Copilot reads <code>.github/copilot-instructions.md</code> automatically for workspace context. Claude Code and other AI tools can be pointed to the agent files directly.</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap:24px; margin-top:24px;">
+
+      <div class="workflow-card">
+        <h3>1️⃣ GitHub Copilot Chat</h3>
+        <p>The global instructions are auto-loaded. Just use agent-activating language in your prompt:</p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="dot" style="background:#ff5f56;"></div>
+            <div class="dot" style="background:#ffbd2e;"></div>
+            <div class="dot" style="background:#27c93f;"></div>
+            <span style="margin-left:4px;">Copilot Chat</span>
+          </div>
+          <pre><code><span class="cm">// In Copilot Chat:</span>
+Acting as the Apex Development Agent,
+build a trigger handler for the
+Case object that auto-assigns to
+queues based on Case Type using
+Custom Metadata routing rules.
+Include full test class.</code></pre>
+        </div>
+      </div>
+
+      <div class="workflow-card">
+        <h3>2️⃣ Claude Code (CLI)</h3>
+        <p>Reference agent files directly in your conversation:</p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="dot" style="background:#ff5f56;"></div>
+            <div class="dot" style="background:#ffbd2e;"></div>
+            <div class="dot" style="background:#27c93f;"></div>
+            <span style="margin-left:4px;">Terminal</span>
+          </div>
+          <pre><code><span class="cm"># Claude Code automatically reads</span>
+<span class="cm"># .github/copilot-instructions.md</span>
+<span class="cm"># as workspace context</span>
+
+claude
+
+<span class="cm"># Then in the chat:</span>
+Use the agent system in .github/agents/
+to reverse-engineer this project and
+generate all documentation artifacts.</code></pre>
+        </div>
+      </div>
+
+      <div class="workflow-card">
+        <h3>3️⃣ Use a Workflow Prompt</h3>
+        <p>Paste a workflow prompt file to activate an entire agent chain:</p>
+        <div class="code-block">
+          <div class="code-header">
+            <div class="dot" style="background:#ff5f56;"></div>
+            <div class="dot" style="background:#ffbd2e;"></div>
+            <div class="dot" style="background:#27c93f;"></div>
+            <span style="margin-left:4px;">Any AI Chat</span>
+          </div>
+          <pre><code><span class="cm"># 1. Read the workflow file</span>
+cat .github/prompts/new-feature-workflow.prompt.md
+
+<span class="cm"># 2. Paste the content into your</span>
+<span class="cm">#    AI chat and fill in:</span>
+Jira Ticket: SF-101
+Feature: Case Auto-Assignment
+Edition: Enterprise
+Frameworks: Custom Trigger Handler</code></pre>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="callout callout-tip" style="margin-top:32px;">
+      <div class="callout-icon">💡</div>
+      <div><strong>Pro tip:</strong> The Reverse Engineering Agent (18) is the best way to start if you're joining an existing project. Run it first to get a complete picture of the codebase before making any changes.</div>
+    </div>
+
+    <div class="callout callout-warn">
+      <div class="callout-icon">⚠️</div>
+      <div><strong>Context upfront:</strong> Tell the agent your Salesforce Edition (Enterprise/Unlimited), API version, existing frameworks (FFLib, custom trigger handler, etc.), and any compliance requirements (HIPAA, GDPR, PCI) — this shapes every decision the agent makes.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer>
+  <div style="font-size:1.5rem; margin-bottom:12px;">⚡</div>
+  <div style="font-weight:600; color:var(--text); margin-bottom:8px;">Salesforce Copilot AI Agent System</div>
+  <div>18 agents · 4 workflows · 0 PMD violations · 90%+ coverage</div>
+  <div style="margin-top:12px; color:var(--muted);">Agent files live in <code style="color:var(--accent1);">.github/agents/</code> · Global instructions in <code style="color:var(--accent1);">.github/copilot-instructions.md</code></div>
+
+  <div style="margin-top:24px; font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:600;">Prepared by</div>
+  <a class="footer-author" href="https://www.linkedin.com/in/pusulurisrinivasa/" target="_blank" rel="noopener">
+    <img class="footer-avatar"
+         src="https://media.licdn.com/dms/image/v2/D5603AQH3ARFIe5-gLw/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1689609808020?e=1781136000&v=beta&t=sMyjJaocfh4yo2drlR2jbvXEG3WKeCo0KFQdB_RmiAA"
+         alt="Srinivasa Pusuluri"
+         onerror="this.style.display='none'">
+    <div class="footer-author-info">
+      <span class="footer-author-name">Srinivasa Pusuluri</span>
+      <span class="footer-author-title">Salesforce Architect · AI Systems Designer</span>
+    </div>
+    <span class="footer-li-badge">in</span>
+  </a>
+
+  <div style="margin-top:20px; font-size:0.72rem; color:var(--border);">Salesforce DX · API v62+ · GitHub Copilot · Claude Code · Agentforce</div>
+</footer>
+
+</body>
+</html>
